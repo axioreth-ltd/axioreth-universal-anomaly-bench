@@ -1,0 +1,20 @@
+{
+  "title": "AXIORETH Universal 11-Industry & Multi-Dataset Anomaly Benchmark Suite (v1.0.0)",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Razzaq, Bilal",
+      "affiliation": "AXIORETH LTD, London, UK"
+    }
+  ],
+  "keywords": [
+    "anomaly detection",
+    "cross-domain transfer",
+    "Numenta NAB",
+    "Open-Meteo",
+    "conformal prediction",
+    "CPU-only benchmark",
+    "SHA-256 Merkle"
+  ]
+}
