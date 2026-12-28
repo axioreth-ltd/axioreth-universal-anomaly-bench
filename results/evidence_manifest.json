@@ -1,389 +1,131 @@
 {
   "schema": "axioreth.evidence-manifest.v2",
-  "generated_at_utc": "2026-12-28T23:18:12.092902+00:00",
+  "generated_at_utc": "2026-12-28T23:50:17.903273+00:00",
   "metadata": {
-    "benchmark": "AXIORETH Universal 11-Industry & Multi-Dataset Real-World Anomaly Benchmark v1.0.0",
+    "benchmark": "AXIORETH Universal Real-World Anomaly & Adaptive Conformal Cascade Benchmark v1.1.0",
     "python": "3.12.16",
     "machine": "x86_64",
     "bootstrap_resamples": 1000,
-    "nab_real_observations": 51852,
-    "open_meteo_real_observations": 732,
-    "industries_covered": 11,
-    "conformal_method": "Online Adaptive Conformal Inference (ACI, alpha=0.05, gamma=0.03)",
-    "energy_model": "CPU process_time() * 15.0W single-core TDP proxy (CPU-only, $0 GPU)",
-    "public_data_attribution": "Uses independent public benchmark streams from Numenta Anomaly Benchmark (NAB) and Open-Meteo Historical Weather API. AXIORETH LTD has no institutional partnership or endorsement from Numenta or Open-Meteo."
+    "threshold_protocol": "Strictly unsupervised calibration-split quantile (alpha=0.05 on held-out normal calibration data); ZERO test-label threshold sweeping.",
+    "nab_real_streams_downloaded": 47,
+    "nab_real_streams_evaluated": 46,
+    "nab_total_real_observations": 321206,
+    "uci_robot_total_trajectories": 463,
+    "uci_german_credit_total_records": 1000,
+    "primary_compute_metrics": "Measured wall-clock throughput (pts/s) and latency (us/pt); CPU energy is an estimate using process_time() * 15W assumed single-core TDP.",
+    "public_data_attribution": "Evaluates independent public datasets: Numenta Anomaly Benchmark (all 47 real streams), UCI Robot Execution Failures (Lopes & Camarinha-Matos 1998), and UCI Statlog German Credit. AXIORETH LTD has no institutional partnership or endorsement from Numenta or UCI."
   },
-  "record_count": 92,
-  "merkle_root": "8fd2f7358c589c6b690c513ca73507709ffadfd78334897b60ad0ec49448016a",
+  "record_count": 27,
+  "merkle_root": "508bcf8215af5ee35d3267c45891d0e906f787065d0086076281672af4707a79",
   "leaves": [
     {
-      "id": "nab_nab_aws_ec2_cpu_AxiorethUniversalEngine",
-      "sha256": "bd85bb1e13dc3871eb705b7c9d9099d9dcd6ce24266958237bf43f2a50ef2dd9"
+      "id": "nab_all_real_agg_AxiorethAdaptiveCascade",
+      "sha256": "f0564ba416a0b5db691a6a30b03ae7fa3803dc15a64585cc51c62e1aaea8148f"
     },
     {
-      "id": "nab_nab_aws_ec2_cpu_IsolationForest",
-      "sha256": "c8b6c03d634675446ccc00ed55c3ab72e2d10ead043e16ada742cdb4ef3e6f28"
+      "id": "nab_all_real_agg_AxiorethUniversalEngine",
+      "sha256": "71228ffdaf4caed7b280c2b96ca4f358ec134501c9a2bbf29380cb910cda12e8"
     },
     {
-      "id": "nab_nab_aws_ec2_cpu_LocalOutlierFactor",
-      "sha256": "c6f7070726cabd6641b35adf945612666ed0a4edfa2c5936f9d91bf7ad0b9a32"
+      "id": "nab_all_real_agg_ECOD",
+      "sha256": "fb5b8da9845e0caeb97a9d1fc1a4bd9471d4c9b5f592fb947fd817f553e6c65b"
     },
     {
-      "id": "nab_nab_aws_ec2_cpu_OneClassSVM",
-      "sha256": "60ad9452ca4fd889f84020512715118a28177f9b4aae1f747e9447925b12abeb"
+      "id": "nab_all_real_agg_COPOD",
+      "sha256": "be939849cd200fc35e1087235835502f83ca807c063825e3d9a6fe6d273b187c"
     },
     {
-      "id": "nab_nab_aws_ec2_cpu_PCA-Reconstruction",
-      "sha256": "8d5414ee61aa85e83b5527a282d3f8e72ed8850f28efa270e921dab2cb729a27"
+      "id": "nab_all_real_agg_RegMahalanobis",
+      "sha256": "f58dd70921c63461aa7ebd83fc58b89f09a28a1ff884fa2caa2ebbe01fd855b2"
     },
     {
-      "id": "nab_nab_aws_ec2_cpu_RollingZScore",
-      "sha256": "7d8ee5c24366f94d02bd1b9d8e479c2b7bdbb64cd02e934d80e52e1dfef65a94"
+      "id": "nab_all_real_agg_IsolationForest",
+      "sha256": "d9935f2c5444fdc3d5400aa0e901355f22099e0fa05ba648aa3ba61243833821"
     },
     {
-      "id": "nab_nab_aws_rds_cpu_AxiorethUniversalEngine",
-      "sha256": "b4052fde12cc73167c47347f4725f7c6f290562042b7892fab2be0b6667aafad"
+      "id": "nab_all_real_agg_LocalOutlierFactor",
+      "sha256": "3567de2fca78f9ac21d6f06dc75a31b83a254175a16c18997ac4629c4e223ec6"
     },
     {
-      "id": "nab_nab_aws_rds_cpu_IsolationForest",
-      "sha256": "2ab73d10d8e238210a0acedb1fd577f7a58455e603fdbb96f569854896856eb3"
+      "id": "nab_all_real_agg_OneClassSVM",
+      "sha256": "1b97410779a70bbaa39493c9f62ef33c9a3a276aa3cf68b715ddafd33692a7f2"
     },
     {
-      "id": "nab_nab_aws_rds_cpu_LocalOutlierFactor",
-      "sha256": "a1691e9d820bb05a60fc37ede7d324cbf5790a6b6681f057e7fb0a266c37df3d"
+      "id": "nab_all_real_agg_PCA-Reconstruction",
+      "sha256": "2a5cf264a360868e6112a97542eb28510fa10c4ed2c6d4f630fef73a459ce64f"
     },
     {
-      "id": "nab_nab_aws_rds_cpu_OneClassSVM",
-      "sha256": "a725c23fca4b0174eee187491d4c781bd0890ff2f68d14d06d4c355e23e14aad"
+      "id": "uci_robot_real_AxiorethAdaptiveCascade",
+      "sha256": "f9ea9421bcb22fc0bdf78404f7343fae12657135f2f9bb6ac8ec3a6089ada1fa"
     },
     {
-      "id": "nab_nab_aws_rds_cpu_PCA-Reconstruction",
-      "sha256": "e303ed1dc0df6dc5b798f184f2445290f7cf7cd96455ab7553f60437c855ce7b"
+      "id": "uci_robot_real_AxiorethUniversalEngine",
+      "sha256": "4b5bc0370c4b4ac457740dd0e3535ccdf6d21468883970bebc0bdc9b300e992b"
     },
     {
-      "id": "nab_nab_aws_rds_cpu_RollingZScore",
-      "sha256": "49f92ea4f42d6878206d79d6092a8999fdf3424c6ecfac686c2e878529ee0abd"
+      "id": "uci_robot_real_ECOD",
+      "sha256": "c89b6fd9f2ca4ffb8919cf3314b888cea90398312ff0ce8adb88b128d52f2958"
     },
     {
-      "id": "nab_nab_machine_temp_AxiorethUniversalEngine",
-      "sha256": "1fe30cd9eb9c90be1c770d42c0fad48ec00dd9d53867e16291e603bda06589eb"
+      "id": "uci_robot_real_COPOD",
+      "sha256": "35e3eba6cedb5984a253ba47f2789c1012e25d6102f10a90dc0c0825c3865c8e"
     },
     {
-      "id": "nab_nab_machine_temp_IsolationForest",
-      "sha256": "bedb0d2f843365ec06740dab2bd51a73f64734b5c8869fd5899709c259721a4f"
+      "id": "uci_robot_real_RegMahalanobis",
+      "sha256": "b267fd15d29a16eaae78e6d79109e9c3eddf86b1bc004a93fcf8b33f540c32e3"
     },
     {
-      "id": "nab_nab_machine_temp_LocalOutlierFactor",
-      "sha256": "5311de2b07eb4ad8524692f60a02412d6e8c2e9299d0f431d1d61b9033b2802e"
+      "id": "uci_robot_real_IsolationForest",
+      "sha256": "f1007d15cc14eb67935f928d5c1d1ab7b38a602cb86d80d704d6dcd19e20b605"
     },
     {
-      "id": "nab_nab_machine_temp_OneClassSVM",
-      "sha256": "fecd5ef407186669ae8c84e93f3ef29e6b564f0768b8520cdee036b3555428f9"
+      "id": "uci_robot_real_LocalOutlierFactor",
+      "sha256": "81a63da011e0007a5ff464db1f72e61604887c25c5111a78aaf5dd888cb5da81"
     },
     {
-      "id": "nab_nab_machine_temp_PCA-Reconstruction",
-      "sha256": "7d08521af9071abb0f96e490e07b1d5bda4f71c2dd78896858b32384427bfaec"
+      "id": "uci_robot_real_OneClassSVM",
+      "sha256": "23a934be02b76d651f17e942b4d7b9475238599f2274b3bbd179aa9c064c48f5"
     },
     {
-      "id": "nab_nab_machine_temp_RollingZScore",
-      "sha256": "7a0c70aed57a8a8ee4eb67f63036d880ac26d47756191104725e00ecac4fdc7d"
+      "id": "uci_robot_real_PCA-Reconstruction",
+      "sha256": "7b28a8302791fc68b105c864f07709ed448184929284ab5475fa56b4ac54a329"
     },
     {
-      "id": "nab_nab_ambient_temp_AxiorethUniversalEngine",
-      "sha256": "84cc95edc0a0a26bfb2e5c99565ef7781d02f5708ae5ab5d0318d687e825fa2b"
+      "id": "uci_german_credit_real_AxiorethAdaptiveCascade",
+      "sha256": "050f9f664ab8d59841e7d34756502e68cbf2d753cf1cf6e0662fccb327eb6673"
     },
     {
-      "id": "nab_nab_ambient_temp_IsolationForest",
-      "sha256": "9d459208a7c6aa493897a5480ae82785d94676fcb1e5453ae7b70770251d727b"
+      "id": "uci_german_credit_real_AxiorethUniversalEngine",
+      "sha256": "a889253093b95dab7ffe25e168b4a9fdb52e12798c31d3d01ae6efbb23f8ceb2"
     },
     {
-      "id": "nab_nab_ambient_temp_LocalOutlierFactor",
-      "sha256": "006c1516ddc698734f318cf568d8035c563ff8215f32ab31de84fe17a7afd9be"
+      "id": "uci_german_credit_real_ECOD",
+      "sha256": "d479008e0a5b031ff5408673e1bc62603520d0ea0326970aaaebaee0d04319c3"
     },
     {
-      "id": "nab_nab_ambient_temp_OneClassSVM",
-      "sha256": "3b11e76883d5b57369b4d23e1aeec7e47990b4e040dac928b0240cf8e49bf1c1"
+      "id": "uci_german_credit_real_COPOD",
+      "sha256": "3f7663a91a4825a0538b69378510b288237a821a9ce80912d7ec2983c7dc28eb"
     },
     {
-      "id": "nab_nab_ambient_temp_PCA-Reconstruction",
-      "sha256": "8eff2b8247116ba7a0bbbdb48db00ff5a023ef3bb067c81b9e6758ada942d5fa"
+      "id": "uci_german_credit_real_RegMahalanobis",
+      "sha256": "2279671294a6fb104566023eeb99d6c7a24de380fb73793b4017d509a2b0c268"
     },
     {
-      "id": "nab_nab_ambient_temp_RollingZScore",
-      "sha256": "5ea7ffbb73f8afa6da3ec6a537fd13354017d076988aa69ca55a2ef118abcfdc"
+      "id": "uci_german_credit_real_IsolationForest",
+      "sha256": "b10d83e7feaf3a225d474bf4bb56a7c469c9cadaab465e5177cc4a5239fb9374"
     },
     {
-      "id": "nab_nab_nyc_taxi_AxiorethUniversalEngine",
-      "sha256": "229802a0331acd133c07d97ab04581a4815e80b4f6ad13565e2dfd73cf35fe8f"
+      "id": "uci_german_credit_real_LocalOutlierFactor",
+      "sha256": "75305470b6e38d53196cee7e3600254f7147a122cefbae11d4cbb72bb5feb20c"
     },
     {
-      "id": "nab_nab_nyc_taxi_IsolationForest",
-      "sha256": "4ba88abd57379d3e15ccce1148603f22781139664315df412b4f3f388b3cac87"
+      "id": "uci_german_credit_real_OneClassSVM",
+      "sha256": "f1db41f52294b55f617bc91c6e31f79df7b459b320aea13a0e7307012095640a"
     },
     {
-      "id": "nab_nab_nyc_taxi_LocalOutlierFactor",
-      "sha256": "35259787e91faa619a28968f2dfd8d784e046079f864001a410b4449e6c5c567"
-    },
-    {
-      "id": "nab_nab_nyc_taxi_OneClassSVM",
-      "sha256": "92bfd92693d3bbca4c2ba3345773f6687ed6c4d0e9d339babe17949f38786d7b"
-    },
-    {
-      "id": "nab_nab_nyc_taxi_PCA-Reconstruction",
-      "sha256": "e695ec3e8ae0a955cdc793924cf24d3d4966479849a2163a8ef2bfe71157dd65"
-    },
-    {
-      "id": "nab_nab_nyc_taxi_RollingZScore",
-      "sha256": "df692b223df308395f864a91631a23bfe2e524de692065b8722d612c4e73916a"
-    },
-    {
-      "id": "nab_nab_rogue_agent_AxiorethUniversalEngine",
-      "sha256": "125ad9211809c1900d17878ee42e6f49c8bbf3d7ee202dd963f9b3f2534a42d9"
-    },
-    {
-      "id": "nab_nab_rogue_agent_IsolationForest",
-      "sha256": "c87ab51a6b8beed59435c3baa6962355ec6a7daafe7d9fdec58e9d575e7db774"
-    },
-    {
-      "id": "nab_nab_rogue_agent_LocalOutlierFactor",
-      "sha256": "00ddedba3a8e153e3033afc8108047938e0329f1824f8cc55a0a03b819bb42e5"
-    },
-    {
-      "id": "nab_nab_rogue_agent_OneClassSVM",
-      "sha256": "eae1b1a8f43232241981e775202fe856d7efc483129ac9f928178565391d812d"
-    },
-    {
-      "id": "nab_nab_rogue_agent_PCA-Reconstruction",
-      "sha256": "ab7e4dba36e74470b9b9a21f190e1c148cd7ad5fc18545330b95447556bc57bd"
-    },
-    {
-      "id": "nab_nab_rogue_agent_RollingZScore",
-      "sha256": "21e794e6f469755a915de3f7d0b1b6a9b3eb663172f7702c6196ec938f1c146a"
-    },
-    {
-      "id": "nab_nab_ad_cpc_AxiorethUniversalEngine",
-      "sha256": "5fe605336b935d432a3155299c83d47d563468c44e59fdf0857222c4149a874d"
-    },
-    {
-      "id": "nab_nab_ad_cpc_IsolationForest",
-      "sha256": "0f2679e1954484854294fcbf3b41cf927bc89356c5016f2a4fc8ef09317cbd87"
-    },
-    {
-      "id": "nab_nab_ad_cpc_LocalOutlierFactor",
-      "sha256": "2c6b804da12a4221c4d9b71a3302dd8cb72717864ac97cfd620ccf41af7ca260"
-    },
-    {
-      "id": "nab_nab_ad_cpc_OneClassSVM",
-      "sha256": "beb3a179261eabaff97a983add4b3491035d3698196bc1111543293c98952210"
-    },
-    {
-      "id": "nab_nab_ad_cpc_PCA-Reconstruction",
-      "sha256": "57b3bcb5d1a895641b550dcd0acb9c52de4f16b163234846c470d50f90d6f08e"
-    },
-    {
-      "id": "nab_nab_ad_cpc_RollingZScore",
-      "sha256": "748fbdd6192d3e8fd24229375c9825db0991c1945c0ebff790b0dd322573250b"
-    },
-    {
-      "id": "open_meteo_eu_grid_AxiorethUniversalEngine",
-      "sha256": "f6d606fd57f3ca6006a057ae85321b0047b5c93c866eee946918d879126adf1b"
-    },
-    {
-      "id": "open_meteo_eu_grid_IsolationForest",
-      "sha256": "8e822749beb04b74e9b842b05a9ee57a2dcf0a361c53396ee7a6470d59a5b490"
-    },
-    {
-      "id": "open_meteo_eu_grid_LocalOutlierFactor",
-      "sha256": "643fbc380c401a4dd93cd3c1cfa5ac9b98c03d15d8ff4606194ece4d8153f0e5"
-    },
-    {
-      "id": "open_meteo_eu_grid_OneClassSVM",
-      "sha256": "f95d2f1f27daa8462032d8bfd4e7342220e669cab13e3d0455d9f770eef57896"
-    },
-    {
-      "id": "open_meteo_eu_grid_PCA-Reconstruction",
-      "sha256": "1f8819b68d32958406a2c8352a47fd6e1cd4b56fd9981c1239f50affc359b400"
-    },
-    {
-      "id": "open_meteo_eu_grid_RollingZScore",
-      "sha256": "7994cf6d02ef3f3cf8be26dde4a9664708aa402d703b43987e27dbfd45d6210d"
-    },
-    {
-      "id": "ind11_freight_AxiorethUniversalEngine",
-      "sha256": "77428ee3eeb56b296c002b87688110c59ae10313c4f6eaf06a5ee9914cdaf80a"
-    },
-    {
-      "id": "ind11_freight_IsolationForest",
-      "sha256": "2acab1f9700d576ef23a0e493f062b903a57d83ae9f983679515a0119b0e1913"
-    },
-    {
-      "id": "ind11_freight_LocalOutlierFactor",
-      "sha256": "89c179651934e92d96db0d71e2c314e9a4aeadfffedae2b9b024d12bd52b5336"
-    },
-    {
-      "id": "ind11_freight_PCA-Reconstruction",
-      "sha256": "caffceafdc63e0b74b9a6a756bd85abf80e9252f2e5e808d7e65ec325c6d800d"
-    },
-    {
-      "id": "ind11_invoices_AxiorethUniversalEngine",
-      "sha256": "7fd571090ef4a29393ab31277779afd140f7a4114a3eb3484855c2b6c488af7b"
-    },
-    {
-      "id": "ind11_invoices_IsolationForest",
-      "sha256": "dadb8926d2d7aece5d7c4a13259152805dd2cfcbfc231b45195afa49813cb11d"
-    },
-    {
-      "id": "ind11_invoices_LocalOutlierFactor",
-      "sha256": "1b7934ab4e67195454b43526976cb7f92fd9c05c3dde280680274fffa46871bd"
-    },
-    {
-      "id": "ind11_invoices_PCA-Reconstruction",
-      "sha256": "79ef3bf67f24e5a7e239bb5c354ad9dd97f4d80e3f7d19427d720175ea26d4d1"
-    },
-    {
-      "id": "ind11_ap_AxiorethUniversalEngine",
-      "sha256": "5f2b62e7d7ba6994b87e3847666c90d0b0fa0a893b12f442c95c59b01cb32d5c"
-    },
-    {
-      "id": "ind11_ap_IsolationForest",
-      "sha256": "fc678adfb7c1a7cd3d7324760ec482d500aecfc38d04385f87c0b7e13be3add7"
-    },
-    {
-      "id": "ind11_ap_LocalOutlierFactor",
-      "sha256": "69d8d57b9c2e9e48b847d1382cce660dde7262638d7afeb97a0a18cd905dff75"
-    },
-    {
-      "id": "ind11_ap_PCA-Reconstruction",
-      "sha256": "37979b9f9dd100dfe27fcce6dd2c039dd2b91275e803c60d52efa64fc76aa247"
-    },
-    {
-      "id": "ind11_robotics_AxiorethUniversalEngine",
-      "sha256": "8064f0ae50e4a374b4f0c524da5c15e6c4d92b4cc253909bd23b7573c6fe3c9a"
-    },
-    {
-      "id": "ind11_robotics_IsolationForest",
-      "sha256": "e9a5f8aa65245cf87fcf439ff69925dd86232e3b4ece290e9f6d1bc2c29c7d04"
-    },
-    {
-      "id": "ind11_robotics_LocalOutlierFactor",
-      "sha256": "63bd823b26ef068cda42d50e3f24db7ba3899b9d84d859f6a547a08fb18eb144"
-    },
-    {
-      "id": "ind11_robotics_PCA-Reconstruction",
-      "sha256": "1b0cfecd2684e876514058c1b7e375e24a4d9227a50174f39039716b89f6c423"
-    },
-    {
-      "id": "ind11_manufacturing_AxiorethUniversalEngine",
-      "sha256": "3114838945b6eb759ae7609a7d4afc8e349269126a0d504581806230a69a5ea5"
-    },
-    {
-      "id": "ind11_manufacturing_IsolationForest",
-      "sha256": "448a679d9aa029d696c17aef0527ff208e6d3e848686d1ce33e60416ac3ed2cf"
-    },
-    {
-      "id": "ind11_manufacturing_LocalOutlierFactor",
-      "sha256": "b53946e9d49f438ce38c8d694875ebc0597cf33c2f09f24e0af7a6c362d267da"
-    },
-    {
-      "id": "ind11_manufacturing_PCA-Reconstruction",
-      "sha256": "9f90d2cf337240fbb804c94b43798444bafa0edeacb8d316b6559ced531c6bf7"
-    },
-    {
-      "id": "ind11_energy_AxiorethUniversalEngine",
-      "sha256": "4b5668d916ba045fb5021cb0998084259101a26d79d45bd31afb2224c57e1013"
-    },
-    {
-      "id": "ind11_energy_IsolationForest",
-      "sha256": "b14236f6a490f44090c2a20f73e97f66589bc6f386a2675bbb2fd79aa9c111f5"
-    },
-    {
-      "id": "ind11_energy_LocalOutlierFactor",
-      "sha256": "6dcfdfcdbe3ba6fc88f34cb6faa469d5a5cd6dc13b4ddbf6518618b9ab23b5a0"
-    },
-    {
-      "id": "ind11_energy_PCA-Reconstruction",
-      "sha256": "22711fe5c774270068e372bbc9993f43c34c1403e7c14af0b231934363e91654"
-    },
-    {
-      "id": "ind11_satellite_AxiorethUniversalEngine",
-      "sha256": "c5b85c7326b9ec38005da666cbfad043efcbb77fe3dfcdd23304f4e82c898d82"
-    },
-    {
-      "id": "ind11_satellite_IsolationForest",
-      "sha256": "234e8258c5c84ada6281d79e0efe4e7984f9fbee1b889f10101608f0293abea0"
-    },
-    {
-      "id": "ind11_satellite_LocalOutlierFactor",
-      "sha256": "51b6b1920a4d51c59b6f23d84c71ec862ab1ec522de988866859ac795a996742"
-    },
-    {
-      "id": "ind11_satellite_PCA-Reconstruction",
-      "sha256": "f58d8812ad0b6eface882305218a52ae1b51a56ab8b0e686473b3622e81fa79d"
-    },
-    {
-      "id": "ind11_cloud_AxiorethUniversalEngine",
-      "sha256": "805691ac56e47f29496280cfd5a0e0ca2541cd256e13c87f89a2f3bcb4061c6f"
-    },
-    {
-      "id": "ind11_cloud_IsolationForest",
-      "sha256": "91e19df8ded2cb713e7659f038f44b7d3040fe0a80a80370f0d9917e5314b361"
-    },
-    {
-      "id": "ind11_cloud_LocalOutlierFactor",
-      "sha256": "c277c60c3081de5b43d2ab32361a241bdfea0064b4805d731e743fb226daba43"
-    },
-    {
-      "id": "ind11_cloud_PCA-Reconstruction",
-      "sha256": "864f13b9b4a0fec42040fb377bfdec66274683d57b11af4865c89b2261d911c9"
-    },
-    {
-      "id": "ind11_telecom_AxiorethUniversalEngine",
-      "sha256": "7b3d56590696a3c94d3b0b052c1cc05a36e65a01b49f5e1b582a26ffe3b4463f"
-    },
-    {
-      "id": "ind11_telecom_IsolationForest",
-      "sha256": "0ffcd0dac5fb42d24e960400f609350b4bc959acad92a6cc4cbeb526f054aaf1"
-    },
-    {
-      "id": "ind11_telecom_LocalOutlierFactor",
-      "sha256": "8c969d142fbc8673a11f97de0e591346a1d8c890c64dcec34fc374c39be913f2"
-    },
-    {
-      "id": "ind11_telecom_PCA-Reconstruction",
-      "sha256": "977b5ac936c27c1af0a9d156596e6d2b34bda5e0a5f9adf04a484bbc2b51b2ef"
-    },
-    {
-      "id": "ind11_claims_AxiorethUniversalEngine",
-      "sha256": "19d79cb5ccab0ae8919b64a1ea0e8079d9c08b68cd1ec70678f441c684730071"
-    },
-    {
-      "id": "ind11_claims_IsolationForest",
-      "sha256": "bf45e9d7de02e7e7f23b929c7b2660c941cce572055e5c951156f966c4b0a6b7"
-    },
-    {
-      "id": "ind11_claims_LocalOutlierFactor",
-      "sha256": "a1fe6b86ed573dd2586c52fdc6f13fc4598e2b9bb579d56350c4a662bad39c20"
-    },
-    {
-      "id": "ind11_claims_PCA-Reconstruction",
-      "sha256": "80d15ca747c8705858906a09f78ce6a710250bad60c240af6b33b20e3800eb83"
-    },
-    {
-      "id": "ind11_agriculture_AxiorethUniversalEngine",
-      "sha256": "98d8e72b2ba5a6ce14313ab5e1a5bc76091669d4a3b46a4ac6d58c51ebaa04ab"
-    },
-    {
-      "id": "ind11_agriculture_IsolationForest",
-      "sha256": "469226b846b6dfb2a673d72a770b6e77a76892d51d55ada7e2e7de767c447ac3"
-    },
-    {
-      "id": "ind11_agriculture_LocalOutlierFactor",
-      "sha256": "cf6de8ec1acb621c808e6c30023dbf8f3e388e1943906f3fd6933f387fd35404"
-    },
-    {
-      "id": "ind11_agriculture_PCA-Reconstruction",
-      "sha256": "32ced1f5080ed815f9c277efa207e71e1ffe1c6c447aeee49283f6f8b3c175ff"
+      "id": "uci_german_credit_real_PCA-Reconstruction",
+      "sha256": "c8e2e3a650b547fe648f6af0f70941e7d3f6ca4e6d419a32d680b2fb2248b7b9"
     }
   ],
-  "manifest_sha256": "7bba7b1529f1f5df438f4a2b743cc9203fdc88c41dae106efbac099cd64adcd3"
+  "manifest_sha256": "16f31e78db05fcf27ae93cf62b0ca4d1e7248403d020ff6aadc23a3698a09111"
 }

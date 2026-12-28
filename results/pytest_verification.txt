@@ -4,6 +4,6 @@ cachedir: .pytest_cache
 rootdir: /workspace/axioreth/research-grants-11-industries/repos/axioreth-universal-anomaly-bench
 collecting ... collected 1 item
 
-tests/test_universal_bench.py::test_universal_benchmark_and_merkle PASSED [100%]
+tests/test_universal_bench.py::test_universal_real_public_benchmark PASSED [100%]
 
-============================== 1 passed in 20.25s ==============================
+============================== 1 passed in 23.24s ==============================
