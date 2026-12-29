@@ -1,4 +1,4 @@
-"""Verification tests for AXIORETH Universal Anomaly Benchmark Suite (v1.3.1)."""
+"""Verification tests for AXIORETH Universal Anomaly Benchmark Suite (v1.3.2)."""
 import json
 from pathlib import Path
 import numpy as np
@@ -18,7 +18,25 @@ def test_engines_fit_score_deterministic():
 
 def test_results_schema_and_documented_tracks():
     data = json.loads(RES_PATH.read_text(encoding="utf-8"))
-    assert data["version"] == "1.3.1"
+    assert data["version"] == "1.3.2"
     tracks = {r["track"] for r in data["records"]}
     assert tracks == {"nab_all_real_public", "uci_robot_execution_failures_real", "uci_german_credit_real_fair"}
     assert "SingleFeatureMaxZ" in {r["detector"] for r in data["records"]}
+
+
+def test_results_merkle_and_evidence_manifest_match_shipped_results():
+    import hashlib
+    import sys
+    sys.path.insert(0, str(RES_PATH.parents[1] / "src"))
+    from axioreth_universal_bench.merkle import verify_manifest
+
+    data = json.loads(RES_PATH.read_text(encoding="utf-8"))
+    stored = data.pop("merkle_root_sha256")
+    assert hashlib.sha256(json.dumps(data, indent=2).encode("utf-8")).hexdigest() == stored
+    manifest = json.loads((RES_PATH.parent / "evidence_manifest.json").read_text(encoding="utf-8"))
+    recs = [dict(r, id=f"{r['track']}__{r['detector']}") for r in data["records"]]
+    assert verify_manifest(manifest, recs) is True
+    assert manifest["metadata"]["results_merkle_root_sha256"] == stored
+    root = RES_PATH.parents[1]
+    assert not (root / "data" / "uci_audit_risk.csv").exists()
+    assert not (root / "data" / "auto_insurance_claims_fraud.csv").exists()

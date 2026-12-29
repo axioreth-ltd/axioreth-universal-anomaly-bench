@@ -1,131 +1,144 @@
 {
   "schema": "axioreth.evidence-manifest.v2",
-  "generated_at_utc": "2026-12-28T23:50:17.903273+00:00",
+  "generated_at_utc": "2026-12-29T01:14:03.952091+00:00",
   "metadata": {
-    "benchmark": "AXIORETH Universal Real-World Anomaly & Adaptive Conformal Cascade Benchmark v1.1.0",
-    "python": "3.12.16",
-    "machine": "x86_64",
-    "bootstrap_resamples": 1000,
-    "threshold_protocol": "Strictly unsupervised calibration-split quantile (alpha=0.05 on held-out normal calibration data); ZERO test-label threshold sweeping.",
-    "nab_real_streams_downloaded": 47,
+    "benchmark": "AXIORETH Universal Anomaly & Split-Conformal Triage Benchmark v1.3.2",
+    "results_file": "results/benchmark_results.json",
+    "results_merkle_root_sha256": "1650ca966489b040bed673b9977b8ba2f58d5230fa5b7a14a9475c838b1fc5b9",
+    "leaf_id_scheme": "<track>__<detector> for each record in results/benchmark_results.json['records']",
+    "tracks": [
+      "nab_all_real_public",
+      "uci_german_credit_real_fair",
+      "uci_robot_execution_failures_real"
+    ],
     "nab_real_streams_evaluated": 46,
     "nab_total_real_observations": 321206,
-    "uci_robot_total_trajectories": 463,
-    "uci_german_credit_total_records": 1000,
-    "primary_compute_metrics": "Measured wall-clock throughput (pts/s) and latency (us/pt); CPU energy is an estimate using process_time() * 15W assumed single-core TDP.",
-    "public_data_attribution": "Evaluates independent public datasets: Numenta Anomaly Benchmark (all 47 real streams), UCI Robot Execution Failures (Lopes & Camarinha-Matos 1998), and UCI Statlog German Credit. AXIORETH LTD has no institutional partnership or endorsement from Numenta or UCI."
+    "threshold_protocol": "Strictly unsupervised split-conformal calibration quantile q_{0.95} (zero test-label sweeping)",
+    "public_data_attribution": "Documented public datasets only: Numenta Anomaly Benchmark (46 real streams), UCI Robot Execution Failures (Lopes & Camarinha-Matos 1998), UCI Statlog German Credit (Hofmann 1994). AXIORETH LTD has no institutional partnership or endorsement from Numenta or UCI."
   },
-  "record_count": 27,
-  "merkle_root": "508bcf8215af5ee35d3267c45891d0e906f787065d0086076281672af4707a79",
+  "record_count": 30,
+  "merkle_root": "5092c59db848998e725dfbd51fe806ea1d86978c1111b44663326b23ecd7b520",
   "leaves": [
     {
-      "id": "nab_all_real_agg_AxiorethAdaptiveCascade",
-      "sha256": "f0564ba416a0b5db691a6a30b03ae7fa3803dc15a64585cc51c62e1aaea8148f"
+      "id": "nab_all_real_public__AxiorethAdaptiveCascade",
+      "sha256": "92dd6de62818bab89ac6bdac1420578b54c00c78c8e9a52fc035299b4bbb1d7e"
     },
     {
-      "id": "nab_all_real_agg_AxiorethUniversalEngine",
-      "sha256": "71228ffdaf4caed7b280c2b96ca4f358ec134501c9a2bbf29380cb910cda12e8"
+      "id": "nab_all_real_public__AxiorethUniversalEngine",
+      "sha256": "523c1615a365c55f91e6f8b4df20309e6fa3f5876b8c7f733438a3b681e42b82"
     },
     {
-      "id": "nab_all_real_agg_ECOD",
-      "sha256": "fb5b8da9845e0caeb97a9d1fc1a4bd9471d4c9b5f592fb947fd817f553e6c65b"
+      "id": "nab_all_real_public__ECOD",
+      "sha256": "ced6c8306ae3f028c2252395e760ab4ab0d3b5078ace6e4b88baa2f7d53f250e"
     },
     {
-      "id": "nab_all_real_agg_COPOD",
-      "sha256": "be939849cd200fc35e1087235835502f83ca807c063825e3d9a6fe6d273b187c"
+      "id": "nab_all_real_public__COPOD",
+      "sha256": "1b46c4703a59e321e88f6732d77abf39d7a9e13b8a7bcace1875698667375280"
     },
     {
-      "id": "nab_all_real_agg_RegMahalanobis",
-      "sha256": "f58dd70921c63461aa7ebd83fc58b89f09a28a1ff884fa2caa2ebbe01fd855b2"
+      "id": "nab_all_real_public__RegMahalanobis",
+      "sha256": "9aaf8254d7c5c7b28bea24352bc166a574db7db2ee033513b489dd58b429f984"
     },
     {
-      "id": "nab_all_real_agg_IsolationForest",
-      "sha256": "d9935f2c5444fdc3d5400aa0e901355f22099e0fa05ba648aa3ba61243833821"
+      "id": "nab_all_real_public__IsolationForest",
+      "sha256": "7d5c16db3309adbef9f3736396443d4d96389985fbe567369baaebdfd4597d33"
     },
     {
-      "id": "nab_all_real_agg_LocalOutlierFactor",
-      "sha256": "3567de2fca78f9ac21d6f06dc75a31b83a254175a16c18997ac4629c4e223ec6"
+      "id": "nab_all_real_public__LocalOutlierFactor",
+      "sha256": "34b1c96ace25e60719f56f42888ca3b8b81082c1c8245cb43b99fb37fc4f96cb"
     },
     {
-      "id": "nab_all_real_agg_OneClassSVM",
-      "sha256": "1b97410779a70bbaa39493c9f62ef33c9a3a276aa3cf68b715ddafd33692a7f2"
+      "id": "nab_all_real_public__OneClassSVM",
+      "sha256": "6dc1adaa13d50aa1221c1328edba2d674a8c3c8a14040de2fd268fd182743367"
     },
     {
-      "id": "nab_all_real_agg_PCA-Reconstruction",
-      "sha256": "2a5cf264a360868e6112a97542eb28510fa10c4ed2c6d4f630fef73a459ce64f"
+      "id": "nab_all_real_public__PCA-Reconstruction",
+      "sha256": "55141d650b450d10d445b523363c25e14ca9e59f004d20272bb3676b1e5edcc1"
     },
     {
-      "id": "uci_robot_real_AxiorethAdaptiveCascade",
-      "sha256": "f9ea9421bcb22fc0bdf78404f7343fae12657135f2f9bb6ac8ec3a6089ada1fa"
+      "id": "nab_all_real_public__SingleFeatureMaxZ",
+      "sha256": "b265d3d4a2189db2b5a9d7c33a19c2acf7a76a545976fd12cc871d680aef8af1"
     },
     {
-      "id": "uci_robot_real_AxiorethUniversalEngine",
-      "sha256": "4b5bc0370c4b4ac457740dd0e3535ccdf6d21468883970bebc0bdc9b300e992b"
+      "id": "uci_robot_execution_failures_real__AxiorethAdaptiveCascade",
+      "sha256": "74a7295a0501cae7006b06b7253129a1c603431387fe9f39088306b5ec0520bc"
     },
     {
-      "id": "uci_robot_real_ECOD",
-      "sha256": "c89b6fd9f2ca4ffb8919cf3314b888cea90398312ff0ce8adb88b128d52f2958"
+      "id": "uci_robot_execution_failures_real__AxiorethUniversalEngine",
+      "sha256": "f7d7679a19afe64cb1511f02ee5b23a5440388324ee73ea6c943cf1b35bdbda6"
     },
     {
-      "id": "uci_robot_real_COPOD",
-      "sha256": "35e3eba6cedb5984a253ba47f2789c1012e25d6102f10a90dc0c0825c3865c8e"
+      "id": "uci_robot_execution_failures_real__ECOD",
+      "sha256": "8e3f4395324ae58a21b4a9245ac91fa9ec39163aa448d9063031443fb3deecf6"
     },
     {
-      "id": "uci_robot_real_RegMahalanobis",
-      "sha256": "b267fd15d29a16eaae78e6d79109e9c3eddf86b1bc004a93fcf8b33f540c32e3"
+      "id": "uci_robot_execution_failures_real__COPOD",
+      "sha256": "19141e7146bbfe3783a91d995d77e1be0ef0cca738ae3f84a47ef319cb7ff7ed"
     },
     {
-      "id": "uci_robot_real_IsolationForest",
-      "sha256": "f1007d15cc14eb67935f928d5c1d1ab7b38a602cb86d80d704d6dcd19e20b605"
+      "id": "uci_robot_execution_failures_real__RegMahalanobis",
+      "sha256": "a25f434c5539bddf123a9350dc183c4722284280144aa42d6605530f4a81e29e"
     },
     {
-      "id": "uci_robot_real_LocalOutlierFactor",
-      "sha256": "81a63da011e0007a5ff464db1f72e61604887c25c5111a78aaf5dd888cb5da81"
+      "id": "uci_robot_execution_failures_real__IsolationForest",
+      "sha256": "251011e1744d3cd5b731bc4897da65808b4c59640ae7497117fbc4bfd793ec20"
     },
     {
-      "id": "uci_robot_real_OneClassSVM",
-      "sha256": "23a934be02b76d651f17e942b4d7b9475238599f2274b3bbd179aa9c064c48f5"
+      "id": "uci_robot_execution_failures_real__LocalOutlierFactor",
+      "sha256": "43a274aaa9d2556679449eb221d276e1e4318d8f68a5e34d1113621fd741a259"
     },
     {
-      "id": "uci_robot_real_PCA-Reconstruction",
-      "sha256": "7b28a8302791fc68b105c864f07709ed448184929284ab5475fa56b4ac54a329"
+      "id": "uci_robot_execution_failures_real__OneClassSVM",
+      "sha256": "f3e5b463e2e6bcce90531273fc9ff9699dca5436bf8c7c1d0ad545c221a01f07"
     },
     {
-      "id": "uci_german_credit_real_AxiorethAdaptiveCascade",
-      "sha256": "050f9f664ab8d59841e7d34756502e68cbf2d753cf1cf6e0662fccb327eb6673"
+      "id": "uci_robot_execution_failures_real__PCA-Reconstruction",
+      "sha256": "c78b1a99739769804577965438a439ad59511c940b8e06e81960e7381e07af44"
     },
     {
-      "id": "uci_german_credit_real_AxiorethUniversalEngine",
-      "sha256": "a889253093b95dab7ffe25e168b4a9fdb52e12798c31d3d01ae6efbb23f8ceb2"
+      "id": "uci_robot_execution_failures_real__SingleFeatureMaxZ",
+      "sha256": "0cfd154b4c94da7770d282d18c40454c0df7c0b926d9fc19a3850895723d0b4b"
     },
     {
-      "id": "uci_german_credit_real_ECOD",
-      "sha256": "d479008e0a5b031ff5408673e1bc62603520d0ea0326970aaaebaee0d04319c3"
+      "id": "uci_german_credit_real_fair__AxiorethAdaptiveCascade",
+      "sha256": "4d14f46047c4e1c4e50dd018cd862d40aab73d14980f337f8df39cc2e2ab48c3"
     },
     {
-      "id": "uci_german_credit_real_COPOD",
-      "sha256": "3f7663a91a4825a0538b69378510b288237a821a9ce80912d7ec2983c7dc28eb"
+      "id": "uci_german_credit_real_fair__AxiorethUniversalEngine",
+      "sha256": "32b4b35756c833202b9af7b9e0e8738c1950861fd42fc4a159f9b44e0755e31c"
     },
     {
-      "id": "uci_german_credit_real_RegMahalanobis",
-      "sha256": "2279671294a6fb104566023eeb99d6c7a24de380fb73793b4017d509a2b0c268"
+      "id": "uci_german_credit_real_fair__ECOD",
+      "sha256": "0a99de19393b5fc0ba210543d88237b5faa7501a094d93966e509f36a032dc98"
     },
     {
-      "id": "uci_german_credit_real_IsolationForest",
-      "sha256": "b10d83e7feaf3a225d474bf4bb56a7c469c9cadaab465e5177cc4a5239fb9374"
+      "id": "uci_german_credit_real_fair__COPOD",
+      "sha256": "130e032ef3577cc3f90595df1d0ebeb55aab830a7468e24d454af86c0b8a31de"
     },
     {
-      "id": "uci_german_credit_real_LocalOutlierFactor",
-      "sha256": "75305470b6e38d53196cee7e3600254f7147a122cefbae11d4cbb72bb5feb20c"
+      "id": "uci_german_credit_real_fair__RegMahalanobis",
+      "sha256": "db0f643bba874c4be915d2a1d611b0ec0bfe83f78d346659ce8f33d87d167273"
     },
     {
-      "id": "uci_german_credit_real_OneClassSVM",
-      "sha256": "f1db41f52294b55f617bc91c6e31f79df7b459b320aea13a0e7307012095640a"
+      "id": "uci_german_credit_real_fair__IsolationForest",
+      "sha256": "b5264edf2a892caec24f44cb12787f917e1382ed08b2c173f42cac37a9e39566"
     },
     {
-      "id": "uci_german_credit_real_PCA-Reconstruction",
-      "sha256": "c8e2e3a650b547fe648f6af0f70941e7d3f6ca4e6d419a32d680b2fb2248b7b9"
+      "id": "uci_german_credit_real_fair__LocalOutlierFactor",
+      "sha256": "55bfa6e100dec82c80d6c9c28fa20a5b5a822f876a64b29361b13b81a43fcb69"
+    },
+    {
+      "id": "uci_german_credit_real_fair__OneClassSVM",
+      "sha256": "4a254b7dcda39b69edef67d7a02cfbae2f8c890da37ca089a00fe98e18ff080f"
+    },
+    {
+      "id": "uci_german_credit_real_fair__PCA-Reconstruction",
+      "sha256": "88a96c63010d4851378d118f49692f3a7ccacbfb10159d1e436680140ae74c61"
+    },
+    {
+      "id": "uci_german_credit_real_fair__SingleFeatureMaxZ",
+      "sha256": "f9079f73217eb46dd2a4a7e320d91844745ea52f00444c1db2a02a30d6df528e"
     }
   ],
-  "manifest_sha256": "16f31e78db05fcf27ae93cf62b0ca4d1e7248403d020ff6aadc23a3698a09111"
+  "manifest_sha256": "f4f399e143341f60cbfa06f20a20507d7acb0a712970876d3bb41358e868c565"
 }

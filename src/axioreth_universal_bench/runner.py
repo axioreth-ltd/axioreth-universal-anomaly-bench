@@ -406,11 +406,15 @@ def main() -> None:
 
     all_recs = nab_recs + rob_recs + gc_recs
     payload = {
-        "version": "1.3.1",
+        "version": "1.3.2",
         "removed_tracks_audit_log": [
             {
                 "track": "uci_financial_audit_real",
-                "reason": "Dropped from headline and leak-free evidence: UCI Audit Data 'Risk' column equals (Audit_Risk > 1.0) with 100.0% exact match, where Audit_Risk is a deterministic formula over the raw discrepancy inputs (single-feature TOTAL ROC-AUC = 0.8816; TOTAL + Money_Value = 0.9325). Replaced by independently labelled Auto Insurance Claims Fraud (1,000 claims) plus a SingleFeatureMaxZ leakage-canary baseline."
+                "reason": "Dropped from headline and leak-free evidence: UCI Audit Data 'Risk' column equals (Audit_Risk > 1.0) with 100.0% exact match, where Audit_Risk is a deterministic formula over the raw discrepancy inputs (single-feature TOTAL ROC-AUC = 0.8816; TOTAL + Money_Value = 0.9325)."
+            },
+            {
+                "track": "auto_insurance_claims_fraud_real",
+                "reason": "Removed in v1.3.1: the Auto Insurance Claims Fraud CSV (Kaggle insurance_claims.csv) has unverified provenance. v1.3.2 deletes data/uci_audit_risk.csv from the repository and regenerates results/evidence_manifest.json so that it matches the shipped results."
             }
         ],
         "protocol": {
@@ -427,7 +431,7 @@ def main() -> None:
     payload["merkle_root_sha256"] = merkle
     (RES_DIR / "benchmark_results.json").write_text(json.dumps(payload, indent=2))
 
-    print(f"=== v1.3.0 DONE | Merkle: {merkle[:16]} ===")
+    print(f"=== v1.3.2 DONE | Merkle: {merkle[:16]} ===")
     print("\n--- TRACK 1: ALL 46 REAL NAB STREAMS (chance PR-AUC =", nab_meta["chance_pr_auc_mean"], ") ---")
     for r in sorted(nab_recs, key=lambda x: x["mean_roc_auc"], reverse=True):
         print(f"  {r['detector']:24s} ROC={r['mean_roc_auc']:.4f} (pC={r['holm_p_vs_cascade_roc']}, pU={r['holm_p_vs_universal_roc']}) PR={r['mean_pr_auc']:.4f} (pC={r['holm_p_vs_cascade_pr']}, pU={r['holm_p_vs_universal_pr']}) CalF1={r['mean_cal_f1_alpha05']:.4f} Lat={r['batched_median_latency_us_obs']:.2f}us")

@@ -1,9 +1,13 @@
 {
-  "version": "1.3.1",
+  "version": "1.3.2",
   "removed_tracks_audit_log": [
     {
       "track": "uci_financial_audit_real",
-      "reason": "Dropped from headline and leak-free evidence: UCI Audit Data 'Risk' column equals (Audit_Risk > 1.0) with 100.0% exact match, where Audit_Risk is a deterministic formula over the raw discrepancy inputs (single-feature TOTAL ROC-AUC = 0.8816; TOTAL + Money_Value = 0.9325). Replaced by independently labelled Auto Insurance Claims Fraud (1,000 claims) plus a SingleFeatureMaxZ leakage-canary baseline."
+      "reason": "Dropped from headline and leak-free evidence: UCI Audit Data 'Risk' column equals (Audit_Risk > 1.0) with 100.0% exact match, where Audit_Risk is a deterministic formula over the raw discrepancy inputs (single-feature TOTAL ROC-AUC = 0.8816; TOTAL + Money_Value = 0.9325)."
+    },
+    {
+      "track": "auto_insurance_claims_fraud_real",
+      "reason": "Removed in v1.3.1: the Auto Insurance Claims Fraud CSV (Kaggle insurance_claims.csv) has unverified provenance. v1.3.2 deletes data/uci_audit_risk.csv from the repository and regenerates results/evidence_manifest.json so that it matches the shipped results."
     }
   ],
   "protocol": {
@@ -619,5 +623,5 @@
       "disclosure": "Real Public UCI Statlog German Credit (1,000 records). Positive class = Bad Credit (label 2). Protected attributes (personal_status_sex, age, foreign_worker) strictly excluded."
     }
   ],
-  "merkle_root_sha256": "6111e1dc723ddda0dd89730e23083b970467a42c371a02fbc7d4177c96b19ffe"
+  "merkle_root_sha256": "1650ca966489b040bed673b9977b8ba2f58d5230fa5b7a14a9475c838b1fc5b9"
 }
