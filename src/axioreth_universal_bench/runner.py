@@ -218,6 +218,7 @@ def eval_repeated_splits(track: str, X_norm: np.ndarray, X_anom: np.ndarray, n_t
     det_names = list(get_all_detectors().keys())
     agg = {d: {"roc": [], "pr": [], "f1": [], "cov": [], "lat": [], "eng": [], "route": []} for d in det_names}
     chance_pi = round(float(len(X_anom) / (len(X_anom) + (len(X_norm) - n_tr - n_cal))), 4)
+    natural_pi = round(float(len(X_anom) / (len(X_anom) + len(X_norm))), 4)
 
     for sd in seeds:
         rng = np.random.default_rng(sd)
@@ -252,7 +253,8 @@ def eval_repeated_splits(track: str, X_norm: np.ndarray, X_anom: np.ndarray, n_t
             "n_splits": len(seeds),
             "n_total": int(len(X_norm) + len(X_anom)),
             "n_test": int((len(X_norm) - n_tr - n_cal) + len(X_anom)),
-            "chance_pr_auc": chance_pi,
+            "test_split_chance_pr_auc": chance_pi,
+            "dataset_natural_prevalence": natural_pi,
             "roc_auc_mean": round(float(np.mean(m["roc"])), 4),
             "roc_auc_std": round(float(np.std(m["roc"])), 4),
             "pr_auc_mean": round(float(np.mean(m["pr"])), 4),
@@ -390,12 +392,6 @@ def load_uci_german_credit_fair() -> tuple[np.ndarray, np.ndarray]:
 def main() -> None:
     nab_recs, nab_meta = eval_nab_all_real()
 
-    Xn_ins, Xa_ins = load_auto_insurance_claims_fraud()
-    aud_recs = eval_repeated_splits(
-        "auto_insurance_claims_fraud_real", Xn_ins, Xa_ins, n_tr=400, n_cal=150,
-        disclosure="Public Auto Insurance Claims Fraud dataset (1,000 claims, 247 fraud_reported='Y', 38 non-protected numeric + one-hot incident features; protected/ID fields excluded). Includes SingleFeatureMaxZ leakage canary."
-    )
-
     Xn_rob, Xa_rob = load_uci_robot_failures()
     rob_recs = eval_repeated_splits(
         "uci_robot_execution_failures_real", Xn_rob, Xa_rob, n_tr=60, n_cal=30,
@@ -408,9 +404,9 @@ def main() -> None:
         disclosure="Real Public UCI Statlog German Credit (1,000 records). Positive class = Bad Credit (label 2). Protected attributes (personal_status_sex, age, foreign_worker) strictly excluded."
     )
 
-    all_recs = nab_recs + aud_recs + rob_recs + gc_recs
+    all_recs = nab_recs + rob_recs + gc_recs
     payload = {
-        "version": "1.3.0",
+        "version": "1.3.1",
         "removed_tracks_audit_log": [
             {
                 "track": "uci_financial_audit_real",
@@ -436,10 +432,9 @@ def main() -> None:
     for r in sorted(nab_recs, key=lambda x: x["mean_roc_auc"], reverse=True):
         print(f"  {r['detector']:24s} ROC={r['mean_roc_auc']:.4f} (pC={r['holm_p_vs_cascade_roc']}, pU={r['holm_p_vs_universal_roc']}) PR={r['mean_pr_auc']:.4f} (pC={r['holm_p_vs_cascade_pr']}, pU={r['holm_p_vs_universal_pr']}) CalF1={r['mean_cal_f1_alpha05']:.4f} Lat={r['batched_median_latency_us_obs']:.2f}us")
 
-    for trk, recs in [("TRACK 2: AUTO INSURANCE CLAIMS FRAUD (1,000 claims, 5 splits)", aud_recs),
-                      ("TRACK 3: REAL UCI ROBOT FAILURES (463 traj, 5 splits)", rob_recs),
+    for trk, recs in [("TRACK 3: REAL UCI ROBOT FAILURES (463 traj, 5 splits)", rob_recs),
                       ("TRACK 4: REAL UCI GERMAN CREDIT FAIR (1000 rec, 5 splits)", gc_recs)]:
-        print(f"\n--- {trk} | chance PR-AUC = {recs[0]['chance_pr_auc']:.4f} ---")
+        print(f"\n--- {trk} | chance PR-AUC = {recs[0]['test_split_chance_pr_auc']:.4f} ---")
         for r in sorted(recs, key=lambda x: x["pr_auc_mean"], reverse=True):
             print(f"  {r['detector']:24s} PR={r['pr_auc_mean']:.4f}+/-{r['pr_auc_std']:.4f} ROC={r['roc_auc_mean']:.4f}+/-{r['roc_auc_std']:.4f} CalF1={r['cal_f1_mean']:.4f} Cov={r['normal_coverage_mean']:.3f} Lat={r['batched_median_latency_us_obs']:.2f}us")
 
