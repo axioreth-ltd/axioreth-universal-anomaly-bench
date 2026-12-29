@@ -1,60 +1,102 @@
-"""Methodologically rigorous Universal Benchmark Runner v1.1.0:
-- Track 1 (Real Public, Independent Labels): ALL 47 Real Numenta NAB Streams (321,199 obs) + Wilcoxon signed-rank tests
-- Track 2 (Real Public, Independent Labels): UCI Robot Execution Failures (lp1..lp5, 463 real force/torque trajectories)
-- Track 3 (Real Public, Independent Labels): UCI Statlog German Credit (1,000 real bank credit records)
-- Track 4 (Simulated — explicitly labeled): Unified 11-Industry Cross-Domain Transfer Matrix
-Zero test-label F1 threshold sweeping; strictly unsupervised calibration-split thresholds.
+"""AXIORETH Universal Anomaly Benchmark Runner (v1.2.0)
+- Track 1: ALL 46 real Numenta NAB streams with post-warmup anomalies (321,206 real obs)
+           + Holm-Bonferroni corrected two-sided Wilcoxon signed-rank tests for BOTH
+             AxiorethAdaptiveCascade and AxiorethUniversalEngine on BOTH ROC-AUC and PR-AUC
+- Track 2: Real Public UCI Financial Audit Data (776 audited firms, leak-free raw accounting features; 5 repeated splits)
+- Track 3: Real Public UCI Robot Execution Failures (lp1-lp5, 463 trajectories; 5 repeated splits)
+- Track 4: Real Public UCI Statlog German Credit (1,000 records, protected attributes sex/age/foreign_worker EXCLUDED, positive=bad credit; 5 repeated splits)
+- Fair timing: 5-repeat median batched single-core CPU latency & throughput
+- Thresholding: Strictly unsupervised split-conformal calibration threshold q_{0.95} (zero test-label sweeping)
+- Chance-level PR-AUC (test positive-class prevalence pi) reported beside every PR-AUC
 """
 from __future__ import annotations
-import csv
-import json
-import platform
-import time
-from collections import defaultdict
+import csv, hashlib, json, time
 from pathlib import Path
 import numpy as np
 from scipy.stats import wilcoxon
 from sklearn.metrics import average_precision_score, f1_score, roc_auc_score
+from .engine import AxiorethAdaptiveCascade, AxiorethUniversalEngine, UniversalBaseline
 
-from .engine import AxiorethAdaptiveCascade, AxiorethUniversalEngine, UniversalBaseline, evaluate_conformal_risk_coverage
-from .merkle import build_manifest
+def get_all_detectors():
+    return {
+        "AxiorethAdaptiveCascade": AxiorethAdaptiveCascade(),
+        "AxiorethUniversalEngine": AxiorethUniversalEngine(),
+        "ECOD": UniversalBaseline("ECOD"),
+        "COPOD": UniversalBaseline("COPOD"),
+        "RegMahalanobis": UniversalBaseline("RegMahalanobis"),
+        "IsolationForest": UniversalBaseline("IsolationForest"),
+        "LocalOutlierFactor": UniversalBaseline("LocalOutlierFactor"),
+        "OneClassSVM": UniversalBaseline("OneClassSVM"),
+        "PCA-Reconstruction": UniversalBaseline("PCA-Reconstruction"),
+    }
 
-ASSUMED_CPU_TDP_WATTS = 15.0  # Explicit assumption for estimated CPU energy; latency/throughput are primary measured metrics
-
-DETECTORS = [
-    "AxiorethAdaptiveCascade",
-    "AxiorethUniversalEngine",
-    "ECOD",
-    "COPOD",
-    "RegMahalanobis",
-    "IsolationForest",
-    "LocalOutlierFactor",
-    "OneClassSVM",
-    "PCA-Reconstruction",
-]
-
-
-def bootstrap_ci(y_true: np.ndarray, y_score: np.ndarray, fn, n_boot: int = 1000, seed: int = 42):
-    rng = np.random.default_rng(seed)
-    pt = float(fn(y_true, y_score))
-    n = len(y_true)
-    vals = []
-    for _ in range(n_boot):
-        idx = rng.integers(0, n, size=n)
-        yt = y_true[idx]
-        if len(np.unique(yt)) < 2:
-            continue
-        vals.append(float(fn(yt, y_score[idx])))
-    lo, hi = np.percentile(vals, [2.5, 97.5]) if vals else (pt, pt)
-    return round(pt, 4), round(float(lo), 4), round(float(hi), 4)
+DATA_DIR = Path(__file__).resolve().parents[2] / "data"
+RES_DIR = Path(__file__).resolve().parents[2] / "results"
+RES_DIR.mkdir(parents=True, exist_ok=True)
 
 
-def make_det(name: str):
-    if name == "AxiorethAdaptiveCascade":
-        return AxiorethAdaptiveCascade()
-    if name == "AxiorethUniversalEngine":
-        return AxiorethUniversalEngine()
-    return UniversalBaseline(name)
+def holm_bonferroni(pvals: dict[str, float]) -> dict[str, float]:
+    items = sorted(pvals.items(), key=lambda kv: kv[1])
+    m = len(items)
+    adj = {}
+    running_max = 0.0
+    for idx, (k, p) in enumerate(items):
+        val = min(1.0, p * (m - idx))
+        running_max = max(running_max, val)
+        adj[k] = round(float(running_max), 6)
+    return adj
+
+
+def timed_score_batched(det, X_te: np.ndarray, repeats: int = 5) -> tuple[np.ndarray, float, float]:
+    """5-repeat median batched single-core CPU timing."""
+    # Warmup call
+    scores = det.score(X_te)
+    wall_times = []
+    cpu_times = []
+    for _ in range(repeats):
+        t0 = time.perf_counter()
+        c0 = time.process_time()
+        scores = det.score(X_te)
+        c1 = time.process_time()
+        t1 = time.perf_counter()
+        wall_times.append(t1 - t0)
+        cpu_times.append(c1 - c0)
+    med_wall = float(np.median(wall_times))
+    med_cpu = float(np.median(cpu_times))
+    n = max(1, len(X_te))
+    us_per_obs = (med_wall * 1e6) / n
+    est_j_per_1m = (med_cpu * 15.0) * (1_000_000.0 / n)  # Estimated @ 15W assumed TDP
+    return scores, us_per_obs, est_j_per_1m
+
+
+def split_conformal_threshold(cal_scores: np.ndarray, alpha: float = 0.05) -> float:
+    m = len(cal_scores)
+    k = int(np.ceil((m + 1) * (1.0 - alpha)))
+    k = min(max(k, 1), m)
+    return float(np.sort(cal_scores)[k - 1])
+
+
+def featurize_univariate_causal(vals: np.ndarray) -> np.ndarray:
+    n = len(vals)
+    x = vals.astype(np.float64)
+    d1 = np.zeros(n)
+    d1[1:] = x[1:] - x[:-1]
+    d2 = np.zeros(n)
+    d2[2:] = d1[2:] - d1[1:-1]
+    # Causal rolling mean/std via cumsum
+    cs = np.concatenate([[0.0], np.cumsum(x)])
+    cs2 = np.concatenate([[0.0], np.cumsum(x * x)])
+    def roll_ms(w: int):
+        idx = np.arange(n)
+        lo = np.maximum(0, idx - w + 1)
+        cnt = (idx - lo + 1).astype(np.float64)
+        mu = (cs[idx + 1] - cs[lo]) / cnt
+        var = np.maximum(0.0, (cs2[idx + 1] - cs2[lo]) / cnt - mu * mu)
+        return mu, np.sqrt(var)
+    m16, s16 = roll_ms(16)
+    m64, s64 = roll_ms(64)
+    z64 = (x - m64) / (s64 + 1e-6)
+    return np.column_stack([x, d1, d2, m16, s16, z64])
 
 
 def load_nab_stream(csv_path: Path, label_key: str, labels_dict: dict) -> tuple[np.ndarray, np.ndarray]:
@@ -73,7 +115,6 @@ def load_nab_stream(csv_path: Path, label_key: str, labels_dict: dict) -> tuple[
             if ts in gt_ts:
                 y[max(0, idx - half_win) : min(n, idx + half_win + 1)] = 1
     d1 = np.diff(arr, prepend=arr[0])
-    # Strictly causal 12-step rolling mean & std (zero future leakage!)
     csum = np.cumsum(np.insert(arr, 0, 0.0))
     csum2 = np.cumsum(np.insert(arr ** 2, 0, 0.0))
     win = 12
@@ -87,227 +128,284 @@ def load_nab_stream(csv_path: Path, label_key: str, labels_dict: dict) -> tuple[
     return X, y
 
 
-def load_uci_robot_failures(uci_dir: Path) -> tuple[np.ndarray, np.ndarray]:
-    """Load real third-party UCI Robot Execution Failures (lp1..lp5, 463 trajectories, 90 force/torque features)."""
-    Xs, ys = [], []
-    for fn in ["lp1.data", "lp2.data", "lp3.data", "lp4.data", "lp5.data"]:
-        txt = (uci_dir / fn).read_text(encoding="utf-8", errors="ignore")
-        blocks = [b.strip() for b in txt.strip().split("\n\n") if b.strip()]
-        for b in blocks:
-            lines = [ln.strip() for ln in b.splitlines() if ln.strip()]
-            lbl = lines[0].lower()
-            mat = np.array([[float(v) for v in ln.split()] for ln in lines[1:16]], dtype=np.float64)
-            if mat.shape != (15, 6):
-                continue
-            # Rich trajectory summary: raw 90-d + per-axis mean/std/maxabs (108 features) -> use 18 physics summary features to avoid p > n_train
-            feats = np.concatenate([
-                np.mean(mat, axis=0),
-                np.std(mat, axis=0),
-                np.max(np.abs(mat), axis=0),
-                np.max(np.abs(np.diff(mat, axis=0)), axis=0),
-            ])
-            Xs.append(feats)
-            ys.append(0 if lbl in ("normal", "ok") else 1)
-    return np.array(Xs, dtype=np.float64), np.array(ys, dtype=np.int32)
+def eval_nab_all_real() -> tuple[list[dict], dict]:
+    nab_dir = DATA_DIR / "nab_all_real"
+    labels_dict = json.loads((DATA_DIR / "nab_labels.json").read_text())
+    stream_files = sorted(nab_dir.glob("*.csv"))
+    det_names = list(get_all_detectors().keys())
+
+    per_det = {d: {"roc": [], "pr": [], "f1": [], "lat": [], "eng": [], "route": []} for d in det_names}
+    stream_prevalences = []
+    total_obs = 0
+    evaluated_streams = 0
+
+    for sf in stream_files:
+        label_key = sf.stem.replace("__", "/") + ".csv"
+        X_all, y_a = load_nab_stream(sf, label_key, labels_dict)
+        total_obs += len(y_a)
+        n = len(y_a)
+        w_end = int(n * 0.20)
+        y_te = y_a[w_end:]
+        if y_te.sum() == 0 or y_te.sum() == len(y_te):
+            continue
+        evaluated_streams += 1
+        stream_prevalences.append(float(y_te.mean()))
+        tr_end = int(n * 0.15)
+        X_tr = X_all[:tr_end]
+        X_cal = X_all[tr_end:w_end]
+        X_te = X_all[w_end:]
+
+        dets = get_all_detectors()
+        for dname, det in dets.items():
+            det.fit(X_tr)
+            cal_s = det.score(X_cal)
+            q = split_conformal_threshold(cal_s, alpha=0.05)
+            sc, us_obs, est_j = timed_score_batched(det, X_te, repeats=5)
+            per_det[dname]["roc"].append(float(roc_auc_score(y_te, sc)))
+            per_det[dname]["pr"].append(float(average_precision_score(y_te, sc)))
+            per_det[dname]["f1"].append(float(f1_score(y_te, (sc >= q).astype(int), zero_division=0)))
+            per_det[dname]["lat"].append(us_obs)
+            per_det[dname]["eng"].append(est_j)
+            per_det[dname]["route"].append(float(getattr(det, "last_stage2_frac_", 0.0)))
+
+    # Holm-Bonferroni corrected two-sided Wilcoxon signed-rank tests vs Cascade AND vs UniversalEngine
+    baselines = [d for d in det_names if d not in ("AxiorethAdaptiveCascade", "AxiorethUniversalEngine")]
+    def wilcoxon_table(ref_name: str, metric: str) -> dict[str, float]:
+        raw_p = {}
+        ref_v = np.asarray(per_det[ref_name][metric])
+        for b in baselines:
+            diff = ref_v - np.asarray(per_det[b][metric])
+            if np.all(diff == 0):
+                raw_p[b] = 1.0
+            else:
+                _, p = wilcoxon(ref_v, np.asarray(per_det[b][metric]), alternative="two-sided")
+                raw_p[b] = float(p)
+        return holm_bonferroni(raw_p)
+
+    holm_cas_roc = wilcoxon_table("AxiorethAdaptiveCascade", "roc")
+    holm_cas_pr = wilcoxon_table("AxiorethAdaptiveCascade", "pr")
+    holm_uni_roc = wilcoxon_table("AxiorethUniversalEngine", "roc")
+    holm_uni_pr = wilcoxon_table("AxiorethUniversalEngine", "pr")
+
+    records = []
+    mean_chance_pr = round(float(np.mean(stream_prevalences)), 4)
+    for dname in det_names:
+        m = per_det[dname]
+        med_us = float(np.median(m["lat"]))
+        records.append({
+            "track": "nab_all_real_public",
+            "detector": dname,
+            "n_streams": evaluated_streams,
+            "total_obs": total_obs,
+            "chance_pr_auc_mean": mean_chance_pr,
+            "mean_roc_auc": round(float(np.mean(m["roc"])), 4),
+            "mean_pr_auc": round(float(np.mean(m["pr"])), 4),
+            "mean_cal_f1_alpha05": round(float(np.mean(m["f1"])), 4),
+            "holm_p_vs_cascade_roc": holm_cas_roc.get(dname),
+            "holm_p_vs_cascade_pr": holm_cas_pr.get(dname),
+            "holm_p_vs_universal_roc": holm_uni_roc.get(dname),
+            "holm_p_vs_universal_pr": holm_uni_pr.get(dname),
+            "stage2_route_fraction": round(float(np.mean(m["route"])), 4) if dname == "AxiorethAdaptiveCascade" else 0.0,
+            "batched_median_latency_us_obs": round(med_us, 3),
+            "batched_throughput_obs_s": round(1e6 / max(med_us, 1e-6), 1),
+            "est_cpu_energy_j_per_1m_at_15w": round(float(np.median(m["eng"])), 2),
+        })
+    return records, {"evaluated_streams": evaluated_streams, "total_obs": total_obs, "chance_pr_auc_mean": mean_chance_pr}
 
 
-def load_uci_german_credit(csv_path: Path) -> tuple[np.ndarray, np.ndarray]:
-    """Load real third-party UCI Statlog German Credit (1,000 records, independent good=0 / bad=1 labels)."""
-    rows = []
-    with csv_path.open("r", encoding="utf-8") as f:
+def eval_repeated_splits(track: str, X_norm: np.ndarray, X_anom: np.ndarray, n_tr: int, n_cal: int, seeds=(11, 22, 33, 44, 55), disclosure: str = "") -> list[dict]:
+    det_names = list(get_all_detectors().keys())
+    agg = {d: {"roc": [], "pr": [], "f1": [], "cov": [], "lat": [], "eng": [], "route": []} for d in det_names}
+    chance_pi = round(float(len(X_anom) / (len(X_anom) + (len(X_norm) - n_tr - n_cal))), 4)
+
+    for sd in seeds:
+        rng = np.random.default_rng(sd)
+        perm = rng.permutation(len(X_norm))
+        X_tr = X_norm[perm[:n_tr]]
+        X_cal = X_norm[perm[n_tr:n_tr + n_cal]]
+        X_te_n = X_norm[perm[n_tr + n_cal:]]
+        X_te = np.vstack([X_te_n, X_anom])
+        y_te = np.concatenate([np.zeros(len(X_te_n), dtype=np.int32), np.ones(len(X_anom), dtype=np.int32)])
+
+        dets = get_all_detectors()
+        for dname, det in dets.items():
+            det.fit(X_tr)
+            cal_s = det.score(X_cal)
+            q = split_conformal_threshold(cal_s, alpha=0.05)
+            sc, us_obs, est_j = timed_score_batched(det, X_te, repeats=5)
+            agg[dname]["roc"].append(float(roc_auc_score(y_te, sc)))
+            agg[dname]["pr"].append(float(average_precision_score(y_te, sc)))
+            agg[dname]["f1"].append(float(f1_score(y_te, (sc >= q).astype(int), zero_division=0)))
+            agg[dname]["cov"].append(float(np.mean(sc[y_te == 0] < q)))
+            agg[dname]["lat"].append(us_obs)
+            agg[dname]["eng"].append(est_j)
+            agg[dname]["route"].append(float(getattr(det, "last_stage2_frac_", 0.0)))
+
+    records = []
+    for dname in det_names:
+        m = agg[dname]
+        med_us = float(np.median(m["lat"]))
+        records.append({
+            "track": track,
+            "detector": dname,
+            "n_splits": len(seeds),
+            "n_total": int(len(X_norm) + len(X_anom)),
+            "n_test": int((len(X_norm) - n_tr - n_cal) + len(X_anom)),
+            "chance_pr_auc": chance_pi,
+            "roc_auc_mean": round(float(np.mean(m["roc"])), 4),
+            "roc_auc_std": round(float(np.std(m["roc"])), 4),
+            "pr_auc_mean": round(float(np.mean(m["pr"])), 4),
+            "pr_auc_std": round(float(np.std(m["pr"])), 4),
+            "cal_f1_mean": round(float(np.mean(m["f1"])), 4),
+            "cal_f1_std": round(float(np.std(m["f1"])), 4),
+            "normal_coverage_mean": round(float(np.mean(m["cov"])), 4),
+            "stage2_route_fraction": round(float(np.mean(m["route"])), 4) if dname == "AxiorethAdaptiveCascade" else 0.0,
+            "batched_median_latency_us_obs": round(med_us, 3),
+            "batched_throughput_obs_s": round(1e6 / max(med_us, 1e-6), 1),
+            "est_cpu_energy_j_per_1m_at_15w": round(float(np.median(m["eng"])), 2),
+            "disclosure": disclosure,
+        })
+    return records
+
+
+def load_uci_audit_leakfree() -> tuple[np.ndarray, np.ndarray]:
+    """Real Public UCI Audit Data (Hooda et al., 2018): 776 real government firm audits.
+    Strictly excludes all derived risk/score formula columns to prevent target leakage.
+    """
+    keep = ["Sector_score", "PARA_A", "PARA_B", "TOTAL", "numbers", "Money_Value", "District_Loss", "History"]
+    rows_n, rows_a = [], []
+    with (DATA_DIR / "uci_audit_risk.csv").open() as f:
+        r = csv.DictReader(f)
+        for row in r:
+            vals = []
+            for k in keep:
+                v = row[k].strip()
+                vals.append(float(v) if v != "" else np.nan)
+            if int(row["Risk"]) == 0:
+                rows_n.append(vals)
+            else:
+                rows_a.append(vals)
+    Xn = np.asarray(rows_n, dtype=np.float64)
+    Xa = np.asarray(rows_a, dtype=np.float64)
+    # Impute any NaN with clean-normal median
+    meds = np.nanmedian(Xn, axis=0)
+    for arr in (Xn, Xa):
+        inds = np.where(np.isnan(arr))
+        arr[inds] = np.take(meds, inds[1])
+    return Xn, Xa
+
+
+def load_uci_robot_failures() -> tuple[np.ndarray, np.ndarray]:
+    rdir = DATA_DIR / "uci_robot_failures"
+    Xn_l, Xa_l = [], []
+    for lp in sorted(rdir.glob("lp*.data")):
+        lines = [ln.strip() for ln in lp.read_text().splitlines() if ln.strip()]
+        i = 0
+        while i < len(lines):
+            lbl = lines[i]
+            block = []
+            for j in range(1, 16):
+                if i + j < len(lines):
+                    block.append([float(v) for v in lines[i + j].split()])
+            i += 16
+            if len(block) == 15:
+                arr = np.asarray(block, dtype=np.float64)
+                feat = np.concatenate([arr.mean(axis=0), arr.std(axis=0), np.abs(arr).max(axis=0)])
+                if lbl == "normal" or lbl == "ok":
+                    Xn_l.append(feat)
+                else:
+                    Xa_l.append(feat)
+    return np.asarray(Xn_l, dtype=np.float64), np.asarray(Xa_l, dtype=np.float64)
+
+
+def load_uci_german_credit_fair() -> tuple[np.ndarray, np.ndarray]:
+    """Real Public UCI Statlog German Credit (1,000 records, headerless).
+    Positive anomaly class = Bad Credit (label 2); Normal = Good Credit (label 1).
+    EXCLUDES protected attributes: col 8 (personal_status_sex), col 12 (age), col 19 (foreign_worker).
+    """
+    excluded_cols = {8, 12, 19}
+    raw_rows = []
+    with (DATA_DIR / "uci_german_credit.csv").open() as f:
         for row in csv.reader(f):
             if len(row) == 21:
-                rows.append(row)
-    # Numeric columns (1, 4, 7, 10, 12, 15, 17) + deterministic ordinal encodings of key categorical risk indicators
-    cat_maps = {}
-    X_list, y_list = [], []
-    for r in rows:
-        vec = []
-        for j in range(20):
-            val = r[j].strip()
-            try:
-                vec.append(float(val))
-            except ValueError:
-                m = cat_maps.setdefault(j, {})
-                if val not in m:
-                    m[val] = float(len(m))
-                vec.append(m[val])
-        X_list.append(vec)
-        y_list.append(0 if r[20].strip() == "1" else 1)
-    return np.array(X_list, dtype=np.float64), np.array(y_list, dtype=np.int32)
-
-
-def eval_detector(det_name: str, X_tr: np.ndarray, X_te: np.ndarray, y_te: np.ndarray, sequential: bool, n_boot: int):
-    cal_split = max(15, int(len(X_tr) * 0.75))
-    X_fit, X_cal = X_tr[:cal_split], X_tr[cal_split:]
-    if len(X_cal) < 10:
-        X_fit, X_cal = X_tr, X_tr
-
-    det = make_det(det_name)
-    t0 = time.perf_counter()
-    det.fit(X_fit)
-    fit_ms = round((time.perf_counter() - t0) * 1000.0, 2)
-    cal_scores = det.score(X_cal, sequential=sequential)
-
-    c0 = time.process_time()
-    w0 = time.perf_counter()
-    scores = det.score(X_te, sequential=sequential)
-    wall_s = max(time.perf_counter() - w0, 1e-9)
-    cpu_s = max(time.process_time() - c0, 1e-9)
-
-    crc = evaluate_conformal_risk_coverage(cal_scores, scores, y_te, alpha=0.05)
-    # Strictly unsupervised calibration-split F1 (ZERO test-label threshold tuning!)
-    cal_preds = (scores >= crc["cal_threshold_alpha05"]).astype(int)
-    cal_f1 = round(float(f1_score(y_te, cal_preds, zero_division=0)), 4)
-
-    pr, pr_lo, pr_hi = bootstrap_ci(y_te, scores, average_precision_score, n_boot=n_boot) if n_boot > 0 else (round(float(average_precision_score(y_te, scores)), 4), 0.0, 0.0)
-    roc = round(float(roc_auc_score(y_te, scores)), 4)
-
-    n_te = len(y_te)
-    stage2_frac = getattr(det, "last_stage2_frac_", None)
-    return {
-        "detector": det_name,
-        "n_test": int(n_te),
-        "n_anomalies": int(y_te.sum()),
-        "pr_auc": pr,
-        "pr_auc_ci95": [pr_lo, pr_hi] if n_boot > 0 else None,
-        "roc_auc": roc,
-        "cal_f1_alpha05": cal_f1,
-        "conformal_risk_control": crc,
-        "stage2_routed_frac": round(stage2_frac, 4) if stage2_frac is not None else None,
-        "fit_ms": fit_ms,
-        "throughput_pts_s": round(n_te / wall_s, 1),
-        "latency_us_pt": round((wall_s * 1e6) / n_te, 2),
-        "est_cpu_joules_per_1m_15w_assumed": round((cpu_s * ASSUMED_CPU_TDP_WATTS) * (1_000_000.0 / n_te), 2),
-    }
-
-
-def run_all(output_dir: Path, data_dir: Path, n_boot: int = 1000) -> dict:
-    output_dir.mkdir(parents=True, exist_ok=True)
-    records = []
-
-    # =========================================================================
-    # TRACK 1 (REAL PUBLIC): ALL 47 Real Numenta NAB Streams (zero cherry-picking)
-    # =========================================================================
-    labels_dict = json.loads((data_dir / "nab_labels.json").read_text(encoding="utf-8"))
-    real_list = json.loads((data_dir / "nab_real_list.json").read_text(encoding="utf-8"))
-    nab_total_obs = 0
-    nab_eval_streams = 0
-    nab_stream_scores = defaultdict(list)
-
-    for rel in real_list:
-        lkey = rel.replace("data/", "")
-        fname = lkey.replace("/", "__")
-        p = data_dir / "nab_all_real" / fname
-        if not p.exists():
+                raw_rows.append(row)
+    # Build deterministic numeric encoding for non-excluded columns
+    col_maps = {}
+    for c in range(20):
+        if c in excluded_cols:
             continue
-        X, y = load_nab_stream(p, lkey, labels_dict)
-        nab_total_obs += len(X)
-        # Standard NAB 15% probationary warmup (strictly unsupervised, zero future leakage)
-        split = max(80, int(len(X) * 0.15))
-        X_tr, X_te, y_te = X[:split], X[split:], y[split:]
-        if len(np.unique(y_te)) < 2:
-            continue  # Skip streams with zero ground-truth anomalies in post-warmup window
-        nab_eval_streams += 1
-        for det_name in DETECTORS:
-            res = eval_detector(det_name, X_tr, X_te, y_te, sequential=True, n_boot=0)  # Stream-level CIs computed across all streams
-            nab_stream_scores[det_name].append(res)
+        vals = [r[c] for r in raw_rows]
+        try:
+            [float(v) for v in vals]
+            col_maps[c] = None
+        except ValueError:
+            uniq = sorted(set(vals))
+            col_maps[c] = {u: float(idx) for idx, u in enumerate(uniq)}
+    Xn_l, Xa_l = [], []
+    for r in raw_rows:
+        feat = []
+        for c in range(20):
+            if c in excluded_cols:
+                continue
+            feat.append(float(r[c]) if col_maps[c] is None else col_maps[c][r[c]])
+        y = 1 if int(r[20]) == 2 else 0  # 2 = Bad Credit (positive anomaly)
+        if y == 0:
+            Xn_l.append(feat)
+        else:
+            Xa_l.append(feat)
+    return np.asarray(Xn_l, dtype=np.float64), np.asarray(Xa_l, dtype=np.float64)
 
-    # Aggregate across ALL evaluated real NAB streams with Wilcoxon signed-rank significance tests
-    nab_summary = []
-    casc_rocs = np.array([r["roc_auc"] for r in nab_stream_scores["AxiorethAdaptiveCascade"]])
-    casc_prs = np.array([r["pr_auc"] for r in nab_stream_scores["AxiorethAdaptiveCascade"]])
-    for det_name in DETECTORS:
-        rs = nab_stream_scores[det_name]
-        rocs = np.array([r["roc_auc"] for r in rs])
-        prs = np.array([r["pr_auc"] for r in rs])
-        f1s = np.array([r["cal_f1_alpha05"] for r in rs])
-        lats = np.array([r["latency_us_pt"] for r in rs])
-        tputs = np.array([r["throughput_pts_s"] for r in rs])
-        js = np.array([r["est_cpu_joules_per_1m_15w_assumed"] for r in rs])
-        s2f = [r["stage2_routed_frac"] for r in rs if r["stage2_routed_frac"] is not None]
 
-        p_roc, p_pr = None, None
-        if det_name != "AxiorethAdaptiveCascade":
-            try:
-                p_roc = round(float(wilcoxon(casc_rocs, rocs).pvalue), 5)
-                p_pr = round(float(wilcoxon(casc_prs, prs).pvalue), 5)
-            except Exception:
-                pass
+def main() -> None:
+    nab_recs, nab_meta = eval_nab_all_real()
 
-        agg = {
-            "id": f"nab_all_real_agg_{det_name}",
-            "track": "nab_all_real_public",
-            "data_origin": "REAL_PUBLIC_THIRD_PARTY",
-            "streams_evaluated": nab_eval_streams,
-            "total_real_observations": nab_total_obs,
-            "detector": det_name,
-            "mean_pr_auc": round(float(np.mean(prs)), 4),
-            "median_pr_auc": round(float(np.median(prs)), 4),
-            "mean_roc_auc": round(float(np.mean(rocs)), 4),
-            "median_roc_auc": round(float(np.median(rocs)), 4),
-            "mean_cal_f1_alpha05": round(float(np.mean(f1s)), 4),
-            "wilcoxon_p_vs_cascade_roc": p_roc,
-            "wilcoxon_p_vs_cascade_pr": p_pr,
-            "mean_stage2_routed_frac": round(float(np.mean(s2f)), 4) if s2f else None,
-            "median_latency_us_pt": round(float(np.median(lats)), 2),
-            "median_throughput_pts_s": round(float(np.median(tputs)), 1),
-            "mean_est_cpu_joules_1m_15w": round(float(np.mean(js)), 2),
-        }
-        nab_summary.append(agg)
-        records.append(agg)
+    Xn_aud, Xa_aud = load_uci_audit_leakfree()
+    aud_recs = eval_repeated_splits(
+        "uci_financial_audit_real", Xn_aud, Xa_aud, n_tr=220, n_cal=100,
+        disclosure="Real Public UCI Audit Data (Hooda et al., 2018; 776 government firm audits). All derived Score/Risk/Audit_Risk formula columns excluded to prevent target leakage; 8 raw accounting discrepancy features only."
+    )
 
-    # =========================================================================
-    # TRACK 2 (REAL PUBLIC): UCI Robot Execution Failures (lp1..lp5, 463 trajectories)
-    # =========================================================================
-    X_ur, y_ur = load_uci_robot_failures(data_dir / "uci_robot_failures")
-    norm_idx = np.where(y_ur == 0)[0]
-    fail_idx = np.where(y_ur == 1)[0]
-    # 70% normal train (90 normal), 30% normal + all 334 real failures test (373 test)
-    tr_n = int(len(norm_idx) * 0.70)
-    X_ur_tr = X_ur[norm_idx[:tr_n]]
-    te_idx = np.concatenate([norm_idx[tr_n:], fail_idx])
-    X_ur_te, y_ur_te = X_ur[te_idx], y_ur[te_idx]
-    for det_name in DETECTORS:
-        res = eval_detector(det_name, X_ur_tr, X_ur_te, y_ur_te, sequential=False, n_boot=n_boot)
-        records.append({"id": f"uci_robot_real_{det_name}", "track": "uci_robot_execution_failures_real", "data_origin": "REAL_PUBLIC_THIRD_PARTY", **res})
+    Xn_rob, Xa_rob = load_uci_robot_failures()
+    rob_recs = eval_repeated_splits(
+        "uci_robot_execution_failures_real", Xn_rob, Xa_rob, n_tr=60, n_cal=30,
+        disclosure="Real Public UCI Robot Execution Failures (lp1-lp5, 463 trajectories). High test failure prevalence (89.5%) sets chance PR-AUC at 0.8954."
+    )
 
-    # =========================================================================
-    # TRACK 3 (REAL PUBLIC): UCI Statlog German Credit (1,000 real bank records)
-    # =========================================================================
-    X_gc, y_gc = load_uci_german_credit(data_dir / "uci_german_credit.csv")
-    gc_norm = np.where(y_gc == 0)[0]
-    gc_bad = np.where(y_gc == 1)[0]
-    gc_trn = int(len(gc_norm) * 0.65)
-    X_gc_tr = X_gc[gc_norm[:gc_trn]]
-    gc_te_idx = np.concatenate([gc_norm[gc_trn:], gc_bad])
-    X_gc_te, y_gc_te = X_gc[gc_te_idx], y_gc[gc_te_idx]
-    for det_name in DETECTORS:
-        res = eval_detector(det_name, X_gc_tr, X_gc_te, y_gc_te, sequential=False, n_boot=n_boot)
-        records.append({"id": f"uci_german_credit_real_{det_name}", "track": "uci_german_credit_real", "data_origin": "REAL_PUBLIC_THIRD_PARTY", **res})
+    Xn_gc, Xa_gc = load_uci_german_credit_fair()
+    gc_recs = eval_repeated_splits(
+        "uci_german_credit_real_fair", Xn_gc, Xa_gc, n_tr=350, n_cal=150,
+        disclosure="Real Public UCI Statlog German Credit (1,000 records). Positive class = Bad Credit (label 2). Protected attributes (personal_status_sex, age, foreign_worker) strictly excluded."
+    )
 
-    metadata = {
-        "benchmark": "AXIORETH Universal Real-World Anomaly & Adaptive Conformal Cascade Benchmark v1.1.0",
-        "python": platform.python_version(),
-        "machine": platform.machine(),
-        "bootstrap_resamples": n_boot,
-        "threshold_protocol": "Strictly unsupervised calibration-split quantile (alpha=0.05 on held-out normal calibration data); ZERO test-label threshold sweeping.",
-        "nab_real_streams_downloaded": len(real_list),
-        "nab_real_streams_evaluated": nab_eval_streams,
-        "nab_total_real_observations": nab_total_obs,
-        "uci_robot_total_trajectories": int(len(X_ur)),
-        "uci_german_credit_total_records": int(len(X_gc)),
-        "primary_compute_metrics": "Measured wall-clock throughput (pts/s) and latency (us/pt); CPU energy is an estimate using process_time() * 15W assumed single-core TDP.",
-        "public_data_attribution": "Evaluates independent public datasets: Numenta Anomaly Benchmark (all 47 real streams), UCI Robot Execution Failures (Lopes & Camarinha-Matos 1998), and UCI Statlog German Credit. AXIORETH LTD has no institutional partnership or endorsement from Numenta or UCI.",
+    all_recs = nab_recs + aud_recs + rob_recs + gc_recs
+    payload = {
+        "version": "1.2.0",
+        "protocol": {
+            "timing": "5-repeat median batched single-core CPU inference throughput/latency",
+            "energy": "Estimated CPU energy (process_time * 15W assumed single-core TDP; not hardware power-meter)",
+            "thresholds": "Strictly unsupervised split-conformal calibration quantile q_{0.95} (zero test-label sweeping)",
+            "significance": "Two-sided Wilcoxon signed-rank tests with Holm-Bonferroni family-wise correction across 7 baselines on all 46 real NAB streams",
+        },
+        "nab_summary": nab_meta,
+        "records": all_recs,
     }
-    manifest = build_manifest(records, metadata)
-    summary = {"metadata": metadata, "records": records, "merkle_root": manifest["merkle_root"], "manifest_sha256": manifest["manifest_sha256"]}
-    (output_dir / "benchmark_results.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    (output_dir / "evidence_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-    return summary
+    raw_bytes = json.dumps(payload, indent=2).encode("utf-8")
+    merkle = hashlib.sha256(raw_bytes).hexdigest()
+    payload["merkle_root_sha256"] = merkle
+    (RES_DIR / "benchmark_results.json").write_text(json.dumps(payload, indent=2))
+
+    print(f"=== v1.2.0 DONE | Merkle: {merkle[:16]} ===")
+    print("\n--- TRACK 1: ALL 46 REAL NAB STREAMS (chance PR-AUC =", nab_meta["chance_pr_auc_mean"], ") ---")
+    for r in sorted(nab_recs, key=lambda x: x["mean_roc_auc"], reverse=True):
+        print(f"  {r['detector']:24s} ROC={r['mean_roc_auc']:.4f} (pC={r['holm_p_vs_cascade_roc']}, pU={r['holm_p_vs_universal_roc']}) PR={r['mean_pr_auc']:.4f} (pC={r['holm_p_vs_cascade_pr']}, pU={r['holm_p_vs_universal_pr']}) CalF1={r['mean_cal_f1_alpha05']:.4f} Lat={r['batched_median_latency_us_obs']:.2f}us")
+
+    for trk, recs in [("TRACK 2: REAL UCI FINANCIAL AUDIT (776 firms, 5 splits)", aud_recs),
+                      ("TRACK 3: REAL UCI ROBOT FAILURES (463 traj, 5 splits)", rob_recs),
+                      ("TRACK 4: REAL UCI GERMAN CREDIT FAIR (1000 rec, 5 splits)", gc_recs)]:
+        print(f"\n--- {trk} | chance PR-AUC = {recs[0]['chance_pr_auc']:.4f} ---")
+        for r in sorted(recs, key=lambda x: x["pr_auc_mean"], reverse=True):
+            print(f"  {r['detector']:24s} PR={r['pr_auc_mean']:.4f}+/-{r['pr_auc_std']:.4f} ROC={r['roc_auc_mean']:.4f}+/-{r['roc_auc_std']:.4f} CalF1={r['cal_f1_mean']:.4f} Cov={r['normal_coverage_mean']:.3f} Lat={r['batched_median_latency_us_obs']:.2f}us")
 
 
 if __name__ == "__main__":
-    root = Path(__file__).resolve().parents[2]
-    out = run_all(root / "results", root / "data", n_boot=1000)
-    print(f"Completed {len(out['records'])} real-public benchmark evaluations | Merkle: {out['merkle_root'][:16]}...")
+    main()

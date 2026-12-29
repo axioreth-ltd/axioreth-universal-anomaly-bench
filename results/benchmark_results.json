@@ -1,1037 +1,719 @@
 {
-  "metadata": {
-    "benchmark": "AXIORETH Universal Real-World Anomaly & Adaptive Conformal Cascade Benchmark v1.1.0",
-    "python": "3.12.16",
-    "machine": "x86_64",
-    "bootstrap_resamples": 1000,
-    "threshold_protocol": "Strictly unsupervised calibration-split quantile (alpha=0.05 on held-out normal calibration data); ZERO test-label threshold sweeping.",
-    "nab_real_streams_downloaded": 47,
-    "nab_real_streams_evaluated": 46,
-    "nab_total_real_observations": 321206,
-    "uci_robot_total_trajectories": 463,
-    "uci_german_credit_total_records": 1000,
-    "primary_compute_metrics": "Measured wall-clock throughput (pts/s) and latency (us/pt); CPU energy is an estimate using process_time() * 15W assumed single-core TDP.",
-    "public_data_attribution": "Evaluates independent public datasets: Numenta Anomaly Benchmark (all 47 real streams), UCI Robot Execution Failures (Lopes & Camarinha-Matos 1998), and UCI Statlog German Credit. AXIORETH LTD has no institutional partnership or endorsement from Numenta or UCI."
+  "version": "1.2.0",
+  "protocol": {
+    "timing": "5-repeat median batched single-core CPU inference throughput/latency",
+    "energy": "Estimated CPU energy (process_time * 15W assumed single-core TDP; not hardware power-meter)",
+    "thresholds": "Strictly unsupervised split-conformal calibration quantile q_{0.95} (zero test-label sweeping)",
+    "significance": "Two-sided Wilcoxon signed-rank tests with Holm-Bonferroni family-wise correction across 7 baselines on all 46 real NAB streams"
+  },
+  "nab_summary": {
+    "evaluated_streams": 46,
+    "total_obs": 321206,
+    "chance_pr_auc_mean": 0.0558
   },
   "records": [
     {
-      "id": "nab_all_real_agg_AxiorethAdaptiveCascade",
       "track": "nab_all_real_public",
-      "data_origin": "REAL_PUBLIC_THIRD_PARTY",
-      "streams_evaluated": 46,
-      "total_real_observations": 321206,
       "detector": "AxiorethAdaptiveCascade",
-      "mean_pr_auc": 0.1925,
-      "median_pr_auc": 0.1523,
-      "mean_roc_auc": 0.6492,
-      "median_roc_auc": 0.6452,
-      "mean_cal_f1_alpha05": 0.1812,
-      "wilcoxon_p_vs_cascade_roc": null,
-      "wilcoxon_p_vs_cascade_pr": null,
-      "mean_stage2_routed_frac": 0.2774,
-      "median_latency_us_pt": 1.6,
-      "median_throughput_pts_s": 625384.6,
-      "mean_est_cpu_joules_1m_15w": 24.91
+      "n_streams": 46,
+      "total_obs": 321206,
+      "chance_pr_auc_mean": 0.0558,
+      "mean_roc_auc": 0.6235,
+      "mean_pr_auc": 0.1734,
+      "mean_cal_f1_alpha05": 0.1633,
+      "holm_p_vs_cascade_roc": null,
+      "holm_p_vs_cascade_pr": null,
+      "holm_p_vs_universal_roc": null,
+      "holm_p_vs_universal_pr": null,
+      "stage2_route_fraction": 0.2722,
+      "batched_median_latency_us_obs": 1.272,
+      "batched_throughput_obs_s": 785930.1,
+      "est_cpu_energy_j_per_1m_at_15w": 19.08
     },
     {
-      "id": "nab_all_real_agg_AxiorethUniversalEngine",
       "track": "nab_all_real_public",
-      "data_origin": "REAL_PUBLIC_THIRD_PARTY",
-      "streams_evaluated": 46,
-      "total_real_observations": 321206,
       "detector": "AxiorethUniversalEngine",
-      "mean_pr_auc": 0.1984,
-      "median_pr_auc": 0.1557,
-      "mean_roc_auc": 0.6445,
-      "median_roc_auc": 0.6442,
-      "mean_cal_f1_alpha05": 0.1975,
-      "wilcoxon_p_vs_cascade_roc": 0.23801,
-      "wilcoxon_p_vs_cascade_pr": 0.31746,
-      "mean_stage2_routed_frac": null,
-      "median_latency_us_pt": 0.41,
-      "median_throughput_pts_s": 2439278.9,
-      "mean_est_cpu_joules_1m_15w": 6.58
+      "n_streams": 46,
+      "total_obs": 321206,
+      "chance_pr_auc_mean": 0.0558,
+      "mean_roc_auc": 0.6224,
+      "mean_pr_auc": 0.178,
+      "mean_cal_f1_alpha05": 0.1694,
+      "holm_p_vs_cascade_roc": null,
+      "holm_p_vs_cascade_pr": null,
+      "holm_p_vs_universal_roc": null,
+      "holm_p_vs_universal_pr": null,
+      "stage2_route_fraction": 0.0,
+      "batched_median_latency_us_obs": 0.117,
+      "batched_throughput_obs_s": 8516548.0,
+      "est_cpu_energy_j_per_1m_at_15w": 1.76
     },
     {
-      "id": "nab_all_real_agg_ECOD",
       "track": "nab_all_real_public",
-      "data_origin": "REAL_PUBLIC_THIRD_PARTY",
-      "streams_evaluated": 46,
-      "total_real_observations": 321206,
       "detector": "ECOD",
-      "mean_pr_auc": 0.1534,
-      "median_pr_auc": 0.1301,
-      "mean_roc_auc": 0.6195,
-      "median_roc_auc": 0.5987,
-      "mean_cal_f1_alpha05": 0.1452,
-      "wilcoxon_p_vs_cascade_roc": 0.00266,
-      "wilcoxon_p_vs_cascade_pr": 0.00044,
-      "mean_stage2_routed_frac": null,
-      "median_latency_us_pt": 0.28,
-      "median_throughput_pts_s": 3553204.1,
-      "mean_est_cpu_joules_1m_15w": 4.28
+      "n_streams": 46,
+      "total_obs": 321206,
+      "chance_pr_auc_mean": 0.0558,
+      "mean_roc_auc": 0.6123,
+      "mean_pr_auc": 0.1502,
+      "mean_cal_f1_alpha05": 0.1579,
+      "holm_p_vs_cascade_roc": 0.356705,
+      "holm_p_vs_cascade_pr": 0.014641,
+      "holm_p_vs_universal_roc": 0.721564,
+      "holm_p_vs_universal_pr": 0.022194,
+      "stage2_route_fraction": 0.0,
+      "batched_median_latency_us_obs": 0.271,
+      "batched_throughput_obs_s": 3688301.9,
+      "est_cpu_energy_j_per_1m_at_15w": 4.06
     },
     {
-      "id": "nab_all_real_agg_COPOD",
       "track": "nab_all_real_public",
-      "data_origin": "REAL_PUBLIC_THIRD_PARTY",
-      "streams_evaluated": 46,
-      "total_real_observations": 321206,
       "detector": "COPOD",
-      "mean_pr_auc": 0.1287,
-      "median_pr_auc": 0.1031,
-      "mean_roc_auc": 0.6013,
-      "median_roc_auc": 0.5885,
-      "mean_cal_f1_alpha05": 0.1272,
-      "wilcoxon_p_vs_cascade_roc": 0.00016,
-      "wilcoxon_p_vs_cascade_pr": 0.0,
-      "mean_stage2_routed_frac": null,
-      "median_latency_us_pt": 0.28,
-      "median_throughput_pts_s": 3649659.9,
-      "mean_est_cpu_joules_1m_15w": 4.15
+      "n_streams": 46,
+      "total_obs": 321206,
+      "chance_pr_auc_mean": 0.0558,
+      "mean_roc_auc": 0.5986,
+      "mean_pr_auc": 0.1246,
+      "mean_cal_f1_alpha05": 0.1397,
+      "holm_p_vs_cascade_roc": 0.029733,
+      "holm_p_vs_cascade_pr": 8e-06,
+      "holm_p_vs_universal_roc": 0.085765,
+      "holm_p_vs_universal_pr": 3e-06,
+      "stage2_route_fraction": 0.0,
+      "batched_median_latency_us_obs": 0.27,
+      "batched_throughput_obs_s": 3703052.2,
+      "est_cpu_energy_j_per_1m_at_15w": 4.05
     },
     {
-      "id": "nab_all_real_agg_RegMahalanobis",
       "track": "nab_all_real_public",
-      "data_origin": "REAL_PUBLIC_THIRD_PARTY",
-      "streams_evaluated": 46,
-      "total_real_observations": 321206,
       "detector": "RegMahalanobis",
-      "mean_pr_auc": 0.1877,
-      "median_pr_auc": 0.149,
-      "mean_roc_auc": 0.6314,
-      "median_roc_auc": 0.6343,
-      "mean_cal_f1_alpha05": 0.1836,
-      "wilcoxon_p_vs_cascade_roc": 0.00037,
-      "wilcoxon_p_vs_cascade_pr": 0.29383,
-      "mean_stage2_routed_frac": null,
-      "median_latency_us_pt": 0.1,
-      "median_throughput_pts_s": 9977456.7,
-      "mean_est_cpu_joules_1m_15w": 1.66
+      "n_streams": 46,
+      "total_obs": 321206,
+      "chance_pr_auc_mean": 0.0558,
+      "mean_roc_auc": 0.6202,
+      "mean_pr_auc": 0.1812,
+      "mean_cal_f1_alpha05": 0.1688,
+      "holm_p_vs_cascade_roc": 0.657138,
+      "holm_p_vs_cascade_pr": 0.108494,
+      "holm_p_vs_universal_roc": 0.975991,
+      "holm_p_vs_universal_pr": 0.248467,
+      "stage2_route_fraction": 0.0,
+      "batched_median_latency_us_obs": 0.087,
+      "batched_throughput_obs_s": 11440995.3,
+      "est_cpu_energy_j_per_1m_at_15w": 1.3
     },
     {
-      "id": "nab_all_real_agg_IsolationForest",
       "track": "nab_all_real_public",
-      "data_origin": "REAL_PUBLIC_THIRD_PARTY",
-      "streams_evaluated": 46,
-      "total_real_observations": 321206,
       "detector": "IsolationForest",
-      "mean_pr_auc": 0.1537,
-      "median_pr_auc": 0.1291,
-      "mean_roc_auc": 0.6279,
-      "median_roc_auc": 0.6318,
-      "mean_cal_f1_alpha05": 0.1529,
-      "wilcoxon_p_vs_cascade_roc": 0.00281,
-      "wilcoxon_p_vs_cascade_pr": 7e-05,
-      "mean_stage2_routed_frac": null,
-      "median_latency_us_pt": 8.04,
-      "median_throughput_pts_s": 124888.8,
-      "mean_est_cpu_joules_1m_15w": 123.31
+      "n_streams": 46,
+      "total_obs": 321206,
+      "chance_pr_auc_mean": 0.0558,
+      "mean_roc_auc": 0.6243,
+      "mean_pr_auc": 0.1481,
+      "mean_cal_f1_alpha05": 0.152,
+      "holm_p_vs_cascade_roc": 0.526373,
+      "holm_p_vs_cascade_pr": 0.001082,
+      "holm_p_vs_universal_roc": 0.975991,
+      "holm_p_vs_universal_pr": 0.003572,
+      "stage2_route_fraction": 0.0,
+      "batched_median_latency_us_obs": 7.378,
+      "batched_throughput_obs_s": 135542.1,
+      "est_cpu_energy_j_per_1m_at_15w": 109.04
     },
     {
-      "id": "nab_all_real_agg_LocalOutlierFactor",
       "track": "nab_all_real_public",
-      "data_origin": "REAL_PUBLIC_THIRD_PARTY",
-      "streams_evaluated": 46,
-      "total_real_observations": 321206,
       "detector": "LocalOutlierFactor",
-      "mean_pr_auc": 0.168,
-      "median_pr_auc": 0.1382,
-      "mean_roc_auc": 0.6161,
-      "median_roc_auc": 0.6288,
-      "mean_cal_f1_alpha05": 0.1669,
-      "wilcoxon_p_vs_cascade_roc": 0.00019,
-      "wilcoxon_p_vs_cascade_pr": 0.01008,
-      "mean_stage2_routed_frac": null,
-      "median_latency_us_pt": 3.73,
-      "median_throughput_pts_s": 268172.5,
-      "mean_est_cpu_joules_1m_15w": 57.74
+      "n_streams": 46,
+      "total_obs": 321206,
+      "chance_pr_auc_mean": 0.0558,
+      "mean_roc_auc": 0.6067,
+      "mean_pr_auc": 0.1649,
+      "mean_cal_f1_alpha05": 0.1651,
+      "holm_p_vs_cascade_roc": 0.347342,
+      "holm_p_vs_cascade_pr": 0.414256,
+      "holm_p_vs_universal_roc": 0.392443,
+      "holm_p_vs_universal_pr": 0.193408,
+      "stage2_route_fraction": 0.0,
+      "batched_median_latency_us_obs": 3.517,
+      "batched_throughput_obs_s": 284354.5,
+      "est_cpu_energy_j_per_1m_at_15w": 52.59
     },
     {
-      "id": "nab_all_real_agg_OneClassSVM",
       "track": "nab_all_real_public",
-      "data_origin": "REAL_PUBLIC_THIRD_PARTY",
-      "streams_evaluated": 46,
-      "total_real_observations": 321206,
       "detector": "OneClassSVM",
-      "mean_pr_auc": 0.1821,
-      "median_pr_auc": 0.1379,
-      "mean_roc_auc": 0.6094,
-      "median_roc_auc": 0.5888,
-      "mean_cal_f1_alpha05": 0.1744,
-      "wilcoxon_p_vs_cascade_roc": 0.00041,
-      "wilcoxon_p_vs_cascade_pr": 0.12697,
-      "mean_stage2_routed_frac": null,
-      "median_latency_us_pt": 0.91,
-      "median_throughput_pts_s": 1100552.6,
-      "mean_est_cpu_joules_1m_15w": 18.94
+      "n_streams": 46,
+      "total_obs": 321206,
+      "chance_pr_auc_mean": 0.0558,
+      "mean_roc_auc": 0.5954,
+      "mean_pr_auc": 0.1749,
+      "mean_cal_f1_alpha05": 0.1569,
+      "holm_p_vs_cascade_roc": 0.347342,
+      "holm_p_vs_cascade_pr": 0.795082,
+      "holm_p_vs_universal_roc": 0.392443,
+      "holm_p_vs_universal_pr": 0.248467,
+      "stage2_route_fraction": 0.0,
+      "batched_median_latency_us_obs": 0.979,
+      "batched_throughput_obs_s": 1021599.6,
+      "est_cpu_energy_j_per_1m_at_15w": 14.67
     },
     {
-      "id": "nab_all_real_agg_PCA-Reconstruction",
       "track": "nab_all_real_public",
-      "data_origin": "REAL_PUBLIC_THIRD_PARTY",
-      "streams_evaluated": 46,
-      "total_real_observations": 321206,
       "detector": "PCA-Reconstruction",
-      "mean_pr_auc": 0.1688,
-      "median_pr_auc": 0.1446,
-      "mean_roc_auc": 0.6025,
-      "median_roc_auc": 0.6199,
-      "mean_cal_f1_alpha05": 0.1785,
-      "wilcoxon_p_vs_cascade_roc": 0.00015,
-      "wilcoxon_p_vs_cascade_pr": 0.01108,
-      "mean_stage2_routed_frac": null,
-      "median_latency_us_pt": 0.11,
-      "median_throughput_pts_s": 8922176.2,
-      "mean_est_cpu_joules_1m_15w": 2.05
+      "n_streams": 46,
+      "total_obs": 321206,
+      "chance_pr_auc_mean": 0.0558,
+      "mean_roc_auc": 0.5888,
+      "mean_pr_auc": 0.1614,
+      "mean_cal_f1_alpha05": 0.1633,
+      "holm_p_vs_cascade_roc": 0.007083,
+      "holm_p_vs_cascade_pr": 0.356705,
+      "holm_p_vs_universal_roc": 0.026769,
+      "holm_p_vs_universal_pr": 0.064896,
+      "stage2_route_fraction": 0.0,
+      "batched_median_latency_us_obs": 0.099,
+      "batched_throughput_obs_s": 10150447.0,
+      "est_cpu_energy_j_per_1m_at_15w": 1.47
     },
     {
-      "id": "uci_robot_real_AxiorethAdaptiveCascade",
-      "track": "uci_robot_execution_failures_real",
-      "data_origin": "REAL_PUBLIC_THIRD_PARTY",
+      "track": "uci_financial_audit_real",
       "detector": "AxiorethAdaptiveCascade",
-      "n_test": 373,
-      "n_anomalies": 334,
-      "pr_auc": 0.9954,
-      "pr_auc_ci95": [
-        0.9926,
-        0.9977
-      ],
-      "roc_auc": 0.9599,
-      "cal_f1_alpha05": 0.95,
-      "conformal_risk_control": {
-        "cal_threshold_alpha05": 5.7501,
-        "cal_normal_coverage": 0.9231,
-        "cal_anomaly_recall": 0.9102,
-        "risk_coverage_curve": [
-          {
-            "auto_approve_share": 1.0,
-            "residual_anomaly_risk": 0.8954
-          },
-          {
-            "auto_approve_share": 0.9,
-            "residual_anomaly_risk": 0.8839
-          },
-          {
-            "auto_approve_share": 0.8,
-            "residual_anomaly_risk": 0.8691
-          },
-          {
-            "auto_approve_share": 0.7,
-            "residual_anomaly_risk": 0.8506
-          },
-          {
-            "auto_approve_share": 0.6,
-            "residual_anomaly_risk": 0.8259
-          }
-        ]
-      },
-      "stage2_routed_frac": 0.866,
-      "fit_ms": 349.23,
-      "throughput_pts_s": 4476.8,
-      "latency_us_pt": 223.38,
-      "est_cpu_joules_per_1m_15w_assumed": 12217.31
+      "n_splits": 5,
+      "n_total": 776,
+      "n_test": 456,
+      "chance_pr_auc": 0.6689,
+      "roc_auc_mean": 0.9921,
+      "roc_auc_std": 0.003,
+      "pr_auc_mean": 0.9945,
+      "pr_auc_std": 0.0027,
+      "cal_f1_mean": 0.9745,
+      "cal_f1_std": 0.0055,
+      "normal_coverage_mean": 0.943,
+      "stage2_route_fraction": 0.7504,
+      "batched_median_latency_us_obs": 4.045,
+      "batched_throughput_obs_s": 247248.1,
+      "est_cpu_energy_j_per_1m_at_15w": 60.6,
+      "disclosure": "Real Public UCI Audit Data (Hooda et al., 2018; 776 government firm audits). All derived Score/Risk/Audit_Risk formula columns excluded to prevent target leakage; 8 raw accounting discrepancy features only."
     },
     {
-      "id": "uci_robot_real_AxiorethUniversalEngine",
-      "track": "uci_robot_execution_failures_real",
-      "data_origin": "REAL_PUBLIC_THIRD_PARTY",
+      "track": "uci_financial_audit_real",
       "detector": "AxiorethUniversalEngine",
-      "n_test": 373,
-      "n_anomalies": 334,
-      "pr_auc": 0.9982,
-      "pr_auc_ci95": [
-        0.9968,
-        0.9993
-      ],
-      "roc_auc": 0.9842,
-      "cal_f1_alpha05": 0.9138,
-      "conformal_risk_control": {
-        "cal_threshold_alpha05": 19.5211,
-        "cal_normal_coverage": 1.0,
-        "cal_anomaly_recall": 0.8413,
-        "risk_coverage_curve": [
-          {
-            "auto_approve_share": 1.0,
-            "residual_anomaly_risk": 0.8954
-          },
-          {
-            "auto_approve_share": 0.9,
-            "residual_anomaly_risk": 0.8839
-          },
-          {
-            "auto_approve_share": 0.8,
-            "residual_anomaly_risk": 0.8691
-          },
-          {
-            "auto_approve_share": 0.7,
-            "residual_anomaly_risk": 0.8506
-          },
-          {
-            "auto_approve_share": 0.6,
-            "residual_anomaly_risk": 0.8274
-          }
-        ]
-      },
-      "stage2_routed_frac": null,
-      "fit_ms": 0.79,
-      "throughput_pts_s": 1712446.5,
-      "latency_us_pt": 0.58,
-      "est_cpu_joules_per_1m_15w_assumed": 8.97
+      "n_splits": 5,
+      "n_total": 776,
+      "n_test": 456,
+      "chance_pr_auc": 0.6689,
+      "roc_auc_mean": 0.9933,
+      "roc_auc_std": 0.0028,
+      "pr_auc_mean": 0.9948,
+      "pr_auc_std": 0.0029,
+      "cal_f1_mean": 0.9843,
+      "cal_f1_std": 0.0027,
+      "normal_coverage_mean": 0.9603,
+      "stage2_route_fraction": 0.0,
+      "batched_median_latency_us_obs": 0.216,
+      "batched_throughput_obs_s": 4626623.1,
+      "est_cpu_energy_j_per_1m_at_15w": 3.23,
+      "disclosure": "Real Public UCI Audit Data (Hooda et al., 2018; 776 government firm audits). All derived Score/Risk/Audit_Risk formula columns excluded to prevent target leakage; 8 raw accounting discrepancy features only."
     },
     {
-      "id": "uci_robot_real_ECOD",
-      "track": "uci_robot_execution_failures_real",
-      "data_origin": "REAL_PUBLIC_THIRD_PARTY",
+      "track": "uci_financial_audit_real",
       "detector": "ECOD",
-      "n_test": 373,
-      "n_anomalies": 334,
-      "pr_auc": 0.9946,
-      "pr_auc_ci95": [
-        0.9907,
-        0.9975
-      ],
-      "roc_auc": 0.9547,
-      "cal_f1_alpha05": 0.8567,
-      "conformal_risk_control": {
-        "cal_threshold_alpha05": 2.7732,
-        "cal_normal_coverage": 0.9744,
-        "cal_anomaly_recall": 0.7515,
-        "risk_coverage_curve": [
-          {
-            "auto_approve_share": 1.0,
-            "residual_anomaly_risk": 0.8954
-          },
-          {
-            "auto_approve_share": 0.9,
-            "residual_anomaly_risk": 0.8836
-          },
-          {
-            "auto_approve_share": 0.8,
-            "residual_anomaly_risk": 0.8691
-          },
-          {
-            "auto_approve_share": 0.7,
-            "residual_anomaly_risk": 0.8506
-          },
-          {
-            "auto_approve_share": 0.6,
-            "residual_anomaly_risk": 0.8267
-          }
-        ]
-      },
-      "stage2_routed_frac": null,
-      "fit_ms": 11.14,
-      "throughput_pts_s": 348018.5,
-      "latency_us_pt": 2.87,
-      "est_cpu_joules_per_1m_15w_assumed": 41.22
+      "n_splits": 5,
+      "n_total": 776,
+      "n_test": 456,
+      "chance_pr_auc": 0.6689,
+      "roc_auc_mean": 0.9653,
+      "roc_auc_std": 0.0049,
+      "pr_auc_mean": 0.9833,
+      "pr_auc_std": 0.0022,
+      "cal_f1_mean": 0.8894,
+      "cal_f1_std": 0.0053,
+      "normal_coverage_mean": 0.9563,
+      "stage2_route_fraction": 0.0,
+      "batched_median_latency_us_obs": 0.476,
+      "batched_throughput_obs_s": 2100637.4,
+      "est_cpu_energy_j_per_1m_at_15w": 7.12,
+      "disclosure": "Real Public UCI Audit Data (Hooda et al., 2018; 776 government firm audits). All derived Score/Risk/Audit_Risk formula columns excluded to prevent target leakage; 8 raw accounting discrepancy features only."
     },
     {
-      "id": "uci_robot_real_COPOD",
-      "track": "uci_robot_execution_failures_real",
-      "data_origin": "REAL_PUBLIC_THIRD_PARTY",
+      "track": "uci_financial_audit_real",
       "detector": "COPOD",
-      "n_test": 373,
-      "n_anomalies": 334,
-      "pr_auc": 0.9929,
-      "pr_auc_ci95": [
-        0.9882,
-        0.9963
-      ],
-      "roc_auc": 0.9402,
-      "cal_f1_alpha05": 0.7899,
-      "conformal_risk_control": {
-        "cal_threshold_alpha05": 2.7584,
-        "cal_normal_coverage": 1.0,
-        "cal_anomaly_recall": 0.6527,
-        "risk_coverage_curve": [
-          {
-            "auto_approve_share": 1.0,
-            "residual_anomaly_risk": 0.8954
-          },
-          {
-            "auto_approve_share": 0.9,
-            "residual_anomaly_risk": 0.8836
-          },
-          {
-            "auto_approve_share": 0.8,
-            "residual_anomaly_risk": 0.8696
-          },
-          {
-            "auto_approve_share": 0.7,
-            "residual_anomaly_risk": 0.8506
-          },
-          {
-            "auto_approve_share": 0.6,
-            "residual_anomaly_risk": 0.8274
-          }
-        ]
-      },
-      "stage2_routed_frac": null,
-      "fit_ms": 10.69,
-      "throughput_pts_s": 583741.9,
-      "latency_us_pt": 1.71,
-      "est_cpu_joules_per_1m_15w_assumed": 25.93
+      "n_splits": 5,
+      "n_total": 776,
+      "n_test": 456,
+      "chance_pr_auc": 0.6689,
+      "roc_auc_mean": 0.9559,
+      "roc_auc_std": 0.0064,
+      "pr_auc_mean": 0.9798,
+      "pr_auc_std": 0.0027,
+      "cal_f1_mean": 0.8842,
+      "cal_f1_std": 0.0068,
+      "normal_coverage_mean": 0.9576,
+      "stage2_route_fraction": 0.0,
+      "batched_median_latency_us_obs": 0.446,
+      "batched_throughput_obs_s": 2241436.6,
+      "est_cpu_energy_j_per_1m_at_15w": 6.67,
+      "disclosure": "Real Public UCI Audit Data (Hooda et al., 2018; 776 government firm audits). All derived Score/Risk/Audit_Risk formula columns excluded to prevent target leakage; 8 raw accounting discrepancy features only."
     },
     {
-      "id": "uci_robot_real_RegMahalanobis",
-      "track": "uci_robot_execution_failures_real",
-      "data_origin": "REAL_PUBLIC_THIRD_PARTY",
+      "track": "uci_financial_audit_real",
       "detector": "RegMahalanobis",
-      "n_test": 373,
-      "n_anomalies": 334,
-      "pr_auc": 0.9996,
-      "pr_auc_ci95": [
-        0.9992,
-        0.9999
-      ],
-      "roc_auc": 0.9969,
-      "cal_f1_alpha05": 0.9894,
-      "conformal_risk_control": {
-        "cal_threshold_alpha05": 1.5721,
-        "cal_normal_coverage": 0.9744,
-        "cal_anomaly_recall": 0.979,
-        "risk_coverage_curve": [
-          {
-            "auto_approve_share": 1.0,
-            "residual_anomaly_risk": 0.8954
-          },
-          {
-            "auto_approve_share": 0.9,
-            "residual_anomaly_risk": 0.8836
-          },
-          {
-            "auto_approve_share": 0.8,
-            "residual_anomaly_risk": 0.8691
-          },
-          {
-            "auto_approve_share": 0.7,
-            "residual_anomaly_risk": 0.8506
-          },
-          {
-            "auto_approve_share": 0.6,
-            "residual_anomaly_risk": 0.8259
-          }
-        ]
-      },
-      "stage2_routed_frac": null,
-      "fit_ms": 2.21,
-      "throughput_pts_s": 623745.9,
-      "latency_us_pt": 1.6,
-      "est_cpu_joules_per_1m_15w_assumed": 24.42
+      "n_splits": 5,
+      "n_total": 776,
+      "n_test": 456,
+      "chance_pr_auc": 0.6689,
+      "roc_auc_mean": 0.9919,
+      "roc_auc_std": 0.0031,
+      "pr_auc_mean": 0.9958,
+      "pr_auc_std": 0.0017,
+      "cal_f1_mean": 0.9502,
+      "cal_f1_std": 0.0079,
+      "normal_coverage_mean": 0.9497,
+      "stage2_route_fraction": 0.0,
+      "batched_median_latency_us_obs": 0.319,
+      "batched_throughput_obs_s": 3132900.1,
+      "est_cpu_energy_j_per_1m_at_15w": 4.76,
+      "disclosure": "Real Public UCI Audit Data (Hooda et al., 2018; 776 government firm audits). All derived Score/Risk/Audit_Risk formula columns excluded to prevent target leakage; 8 raw accounting discrepancy features only."
     },
     {
-      "id": "uci_robot_real_IsolationForest",
-      "track": "uci_robot_execution_failures_real",
-      "data_origin": "REAL_PUBLIC_THIRD_PARTY",
+      "track": "uci_financial_audit_real",
       "detector": "IsolationForest",
-      "n_test": 373,
-      "n_anomalies": 334,
-      "pr_auc": 0.9986,
-      "pr_auc_ci95": [
-        0.9957,
-        1.0
-      ],
-      "roc_auc": 0.9902,
-      "cal_f1_alpha05": 0.7675,
-      "conformal_risk_control": {
-        "cal_threshold_alpha05": 0.6526,
-        "cal_normal_coverage": 1.0,
-        "cal_anomaly_recall": 0.6228,
-        "risk_coverage_curve": [
-          {
-            "auto_approve_share": 1.0,
-            "residual_anomaly_risk": 0.8954
-          },
-          {
-            "auto_approve_share": 0.9,
-            "residual_anomaly_risk": 0.8839
-          },
-          {
-            "auto_approve_share": 0.8,
-            "residual_anomaly_risk": 0.8704
-          },
-          {
-            "auto_approve_share": 0.7,
-            "residual_anomaly_risk": 0.8506
-          },
-          {
-            "auto_approve_share": 0.6,
-            "residual_anomaly_risk": 0.8259
-          }
-        ]
-      },
-      "stage2_routed_frac": null,
-      "fit_ms": 114.11,
-      "throughput_pts_s": 30272.2,
-      "latency_us_pt": 33.03,
-      "est_cpu_joules_per_1m_15w_assumed": 312.57
+      "n_splits": 5,
+      "n_total": 776,
+      "n_test": 456,
+      "chance_pr_auc": 0.6689,
+      "roc_auc_mean": 0.9717,
+      "roc_auc_std": 0.0056,
+      "pr_auc_mean": 0.9857,
+      "pr_auc_std": 0.0028,
+      "cal_f1_mean": 0.883,
+      "cal_f1_std": 0.0205,
+      "normal_coverage_mean": 0.9629,
+      "stage2_route_fraction": 0.0,
+      "batched_median_latency_us_obs": 18.88,
+      "batched_throughput_obs_s": 52967.4,
+      "est_cpu_energy_j_per_1m_at_15w": 283.09,
+      "disclosure": "Real Public UCI Audit Data (Hooda et al., 2018; 776 government firm audits). All derived Score/Risk/Audit_Risk formula columns excluded to prevent target leakage; 8 raw accounting discrepancy features only."
     },
     {
-      "id": "uci_robot_real_LocalOutlierFactor",
-      "track": "uci_robot_execution_failures_real",
-      "data_origin": "REAL_PUBLIC_THIRD_PARTY",
+      "track": "uci_financial_audit_real",
       "detector": "LocalOutlierFactor",
-      "n_test": 373,
-      "n_anomalies": 334,
-      "pr_auc": 0.9993,
-      "pr_auc_ci95": [
-        0.9979,
-        1.0
-      ],
-      "roc_auc": 0.9942,
-      "cal_f1_alpha05": 0.8093,
-      "conformal_risk_control": {
-        "cal_threshold_alpha05": 4.0429,
-        "cal_normal_coverage": 1.0,
-        "cal_anomaly_recall": 0.6796,
-        "risk_coverage_curve": [
-          {
-            "auto_approve_share": 1.0,
-            "residual_anomaly_risk": 0.8954
-          },
-          {
-            "auto_approve_share": 0.9,
-            "residual_anomaly_risk": 0.8836
-          },
-          {
-            "auto_approve_share": 0.8,
-            "residual_anomaly_risk": 0.8696
-          },
-          {
-            "auto_approve_share": 0.7,
-            "residual_anomaly_risk": 0.8511
-          },
-          {
-            "auto_approve_share": 0.6,
-            "residual_anomaly_risk": 0.8267
-          }
-        ]
-      },
-      "stage2_routed_frac": null,
-      "fit_ms": 80.87,
-      "throughput_pts_s": 13224.3,
-      "latency_us_pt": 75.62,
-      "est_cpu_joules_per_1m_15w_assumed": 6201.47
+      "n_splits": 5,
+      "n_total": 776,
+      "n_test": 456,
+      "chance_pr_auc": 0.6689,
+      "roc_auc_mean": 0.8903,
+      "roc_auc_std": 0.0113,
+      "pr_auc_mean": 0.9364,
+      "pr_auc_std": 0.0162,
+      "cal_f1_mean": 0.677,
+      "cal_f1_std": 0.2594,
+      "normal_coverage_mean": 0.951,
+      "stage2_route_fraction": 0.0,
+      "batched_median_latency_us_obs": 3.956,
+      "batched_throughput_obs_s": 252758.4,
+      "est_cpu_energy_j_per_1m_at_15w": 59.29,
+      "disclosure": "Real Public UCI Audit Data (Hooda et al., 2018; 776 government firm audits). All derived Score/Risk/Audit_Risk formula columns excluded to prevent target leakage; 8 raw accounting discrepancy features only."
     },
     {
-      "id": "uci_robot_real_OneClassSVM",
-      "track": "uci_robot_execution_failures_real",
-      "data_origin": "REAL_PUBLIC_THIRD_PARTY",
+      "track": "uci_financial_audit_real",
       "detector": "OneClassSVM",
-      "n_test": 373,
-      "n_anomalies": 334,
-      "pr_auc": 0.9997,
-      "pr_auc_ci95": [
-        0.9992,
-        1.0
-      ],
-      "roc_auc": 0.9975,
-      "cal_f1_alpha05": 0.9879,
-      "conformal_risk_control": {
-        "cal_threshold_alpha05": -0.4738,
-        "cal_normal_coverage": 0.9744,
-        "cal_anomaly_recall": 0.979,
-        "risk_coverage_curve": [
-          {
-            "auto_approve_share": 1.0,
-            "residual_anomaly_risk": 0.8954
-          },
-          {
-            "auto_approve_share": 0.9,
-            "residual_anomaly_risk": 0.8954
-          },
-          {
-            "auto_approve_share": 0.8,
-            "residual_anomaly_risk": 0.8954
-          },
-          {
-            "auto_approve_share": 0.7,
-            "residual_anomaly_risk": 0.8506
-          },
-          {
-            "auto_approve_share": 0.6,
-            "residual_anomaly_risk": 0.8259
-          }
-        ]
-      },
-      "stage2_routed_frac": null,
-      "fit_ms": 1.97,
-      "throughput_pts_s": 815291.6,
-      "latency_us_pt": 1.23,
-      "est_cpu_joules_per_1m_15w_assumed": 18.67
+      "n_splits": 5,
+      "n_total": 776,
+      "n_test": 456,
+      "chance_pr_auc": 0.6689,
+      "roc_auc_mean": 0.962,
+      "roc_auc_std": 0.0061,
+      "pr_auc_mean": 0.9837,
+      "pr_auc_std": 0.0028,
+      "cal_f1_mean": 0.9369,
+      "cal_f1_std": 0.0051,
+      "normal_coverage_mean": 0.9536,
+      "stage2_route_fraction": 0.0,
+      "batched_median_latency_us_obs": 0.984,
+      "batched_throughput_obs_s": 1016332.5,
+      "est_cpu_energy_j_per_1m_at_15w": 14.68,
+      "disclosure": "Real Public UCI Audit Data (Hooda et al., 2018; 776 government firm audits). All derived Score/Risk/Audit_Risk formula columns excluded to prevent target leakage; 8 raw accounting discrepancy features only."
     },
     {
-      "id": "uci_robot_real_PCA-Reconstruction",
-      "track": "uci_robot_execution_failures_real",
-      "data_origin": "REAL_PUBLIC_THIRD_PARTY",
+      "track": "uci_financial_audit_real",
       "detector": "PCA-Reconstruction",
-      "n_test": 373,
-      "n_anomalies": 334,
-      "pr_auc": 0.9992,
-      "pr_auc_ci95": [
-        0.9983,
-        0.9998
-      ],
-      "roc_auc": 0.9929,
-      "cal_f1_alpha05": 0.977,
-      "conformal_risk_control": {
-        "cal_threshold_alpha05": 0.4275,
-        "cal_normal_coverage": 0.9744,
-        "cal_anomaly_recall": 0.9551,
-        "risk_coverage_curve": [
-          {
-            "auto_approve_share": 1.0,
-            "residual_anomaly_risk": 0.8954
-          },
-          {
-            "auto_approve_share": 0.9,
-            "residual_anomaly_risk": 0.8839
-          },
-          {
-            "auto_approve_share": 0.8,
-            "residual_anomaly_risk": 0.8696
-          },
-          {
-            "auto_approve_share": 0.7,
-            "residual_anomaly_risk": 0.8511
-          },
-          {
-            "auto_approve_share": 0.6,
-            "residual_anomaly_risk": 0.8267
-          }
-        ]
-      },
-      "stage2_routed_frac": null,
-      "fit_ms": 12.73,
-      "throughput_pts_s": 980925.8,
-      "latency_us_pt": 1.02,
-      "est_cpu_joules_per_1m_15w_assumed": 15.63
+      "n_splits": 5,
+      "n_total": 776,
+      "n_test": 456,
+      "chance_pr_auc": 0.6689,
+      "roc_auc_mean": 0.9195,
+      "roc_auc_std": 0.009,
+      "pr_auc_mean": 0.9643,
+      "pr_auc_std": 0.0031,
+      "cal_f1_mean": 0.7986,
+      "cal_f1_std": 0.069,
+      "normal_coverage_mean": 0.9629,
+      "stage2_route_fraction": 0.0,
+      "batched_median_latency_us_obs": 0.466,
+      "batched_throughput_obs_s": 2147802.8,
+      "est_cpu_energy_j_per_1m_at_15w": 6.96,
+      "disclosure": "Real Public UCI Audit Data (Hooda et al., 2018; 776 government firm audits). All derived Score/Risk/Audit_Risk formula columns excluded to prevent target leakage; 8 raw accounting discrepancy features only."
     },
     {
-      "id": "uci_german_credit_real_AxiorethAdaptiveCascade",
-      "track": "uci_german_credit_real",
-      "data_origin": "REAL_PUBLIC_THIRD_PARTY",
+      "track": "uci_robot_execution_failures_real",
       "detector": "AxiorethAdaptiveCascade",
-      "n_test": 545,
-      "n_anomalies": 300,
-      "pr_auc": 0.666,
-      "pr_auc_ci95": [
-        0.6096,
-        0.726
-      ],
-      "roc_auc": 0.6205,
-      "cal_f1_alpha05": 0.1402,
-      "conformal_risk_control": {
-        "cal_threshold_alpha05": 2.9066,
-        "cal_normal_coverage": 0.9796,
-        "cal_anomaly_recall": 0.0767,
-        "risk_coverage_curve": [
-          {
-            "auto_approve_share": 1.0,
-            "residual_anomaly_risk": 0.5505
-          },
-          {
-            "auto_approve_share": 0.9,
-            "residual_anomaly_risk": 0.5224
-          },
-          {
-            "auto_approve_share": 0.8,
-            "residual_anomaly_risk": 0.5092
-          },
-          {
-            "auto_approve_share": 0.7,
-            "residual_anomaly_risk": 0.4934
-          },
-          {
-            "auto_approve_share": 0.6,
-            "residual_anomaly_risk": 0.4679
-          }
-        ]
-      },
-      "stage2_routed_frac": 0.4844,
-      "fit_ms": 157.09,
-      "throughput_pts_s": 7161.3,
-      "latency_us_pt": 139.64,
-      "est_cpu_joules_per_1m_15w_assumed": 7817.06
+      "n_splits": 5,
+      "n_total": 463,
+      "n_test": 373,
+      "chance_pr_auc": 0.8954,
+      "roc_auc_mean": 0.9837,
+      "roc_auc_std": 0.0108,
+      "pr_auc_mean": 0.998,
+      "pr_auc_std": 0.0014,
+      "cal_f1_mean": 0.915,
+      "cal_f1_std": 0.051,
+      "normal_coverage_mean": 0.959,
+      "stage2_route_fraction": 0.9019,
+      "batched_median_latency_us_obs": 171.15,
+      "batched_throughput_obs_s": 5842.8,
+      "est_cpu_energy_j_per_1m_at_15w": 11922.96,
+      "disclosure": "Real Public UCI Robot Execution Failures (lp1-lp5, 463 trajectories). High test failure prevalence (89.5%) sets chance PR-AUC at 0.8954."
     },
     {
-      "id": "uci_german_credit_real_AxiorethUniversalEngine",
-      "track": "uci_german_credit_real",
-      "data_origin": "REAL_PUBLIC_THIRD_PARTY",
+      "track": "uci_robot_execution_failures_real",
       "detector": "AxiorethUniversalEngine",
-      "n_test": 545,
-      "n_anomalies": 300,
-      "pr_auc": 0.6649,
-      "pr_auc_ci95": [
-        0.6106,
-        0.7261
-      ],
-      "roc_auc": 0.6277,
-      "cal_f1_alpha05": 0.2486,
-      "conformal_risk_control": {
-        "cal_threshold_alpha05": 2.0928,
-        "cal_normal_coverage": 0.9306,
-        "cal_anomaly_recall": 0.15,
-        "risk_coverage_curve": [
-          {
-            "auto_approve_share": 1.0,
-            "residual_anomaly_risk": 0.5505
-          },
-          {
-            "auto_approve_share": 0.9,
-            "residual_anomaly_risk": 0.5265
-          },
-          {
-            "auto_approve_share": 0.8,
-            "residual_anomaly_risk": 0.5092
-          },
-          {
-            "auto_approve_share": 0.7,
-            "residual_anomaly_risk": 0.4961
-          },
-          {
-            "auto_approve_share": 0.6,
-            "residual_anomaly_risk": 0.4801
-          }
-        ]
-      },
-      "stage2_routed_frac": null,
-      "fit_ms": 1.21,
-      "throughput_pts_s": 1592766.0,
-      "latency_us_pt": 0.63,
-      "est_cpu_joules_per_1m_15w_assumed": 9.61
+      "n_splits": 5,
+      "n_total": 463,
+      "n_test": 373,
+      "chance_pr_auc": 0.8954,
+      "roc_auc_mean": 0.9859,
+      "roc_auc_std": 0.0144,
+      "pr_auc_mean": 0.9982,
+      "pr_auc_std": 0.0018,
+      "cal_f1_mean": 0.9066,
+      "cal_f1_std": 0.0659,
+      "normal_coverage_mean": 0.9692,
+      "stage2_route_fraction": 0.0,
+      "batched_median_latency_us_obs": 0.387,
+      "batched_throughput_obs_s": 2585573.8,
+      "est_cpu_energy_j_per_1m_at_15w": 5.9,
+      "disclosure": "Real Public UCI Robot Execution Failures (lp1-lp5, 463 trajectories). High test failure prevalence (89.5%) sets chance PR-AUC at 0.8954."
     },
     {
-      "id": "uci_german_credit_real_ECOD",
-      "track": "uci_german_credit_real",
-      "data_origin": "REAL_PUBLIC_THIRD_PARTY",
+      "track": "uci_robot_execution_failures_real",
       "detector": "ECOD",
-      "n_test": 545,
-      "n_anomalies": 300,
-      "pr_auc": 0.6575,
-      "pr_auc_ci95": [
-        0.5998,
-        0.7175
-      ],
-      "roc_auc": 0.5843,
-      "cal_f1_alpha05": 0.2323,
-      "conformal_risk_control": {
-        "cal_threshold_alpha05": 2.9171,
-        "cal_normal_coverage": 0.951,
-        "cal_anomaly_recall": 0.1367,
-        "risk_coverage_curve": [
-          {
-            "auto_approve_share": 1.0,
-            "residual_anomaly_risk": 0.5505
-          },
-          {
-            "auto_approve_share": 0.9,
-            "residual_anomaly_risk": 0.5245
-          },
-          {
-            "auto_approve_share": 0.8,
-            "residual_anomaly_risk": 0.5092
-          },
-          {
-            "auto_approve_share": 0.7,
-            "residual_anomaly_risk": 0.4987
-          },
-          {
-            "auto_approve_share": 0.6,
-            "residual_anomaly_risk": 0.4862
-          }
-        ]
-      },
-      "stage2_routed_frac": null,
-      "fit_ms": 5.92,
-      "throughput_pts_s": 690090.9,
-      "latency_us_pt": 1.45,
-      "est_cpu_joules_per_1m_15w_assumed": 21.91
+      "n_splits": 5,
+      "n_total": 463,
+      "n_test": 373,
+      "chance_pr_auc": 0.8954,
+      "roc_auc_mean": 0.9714,
+      "roc_auc_std": 0.0093,
+      "pr_auc_mean": 0.9966,
+      "pr_auc_std": 0.0011,
+      "cal_f1_mean": 0.8643,
+      "cal_f1_std": 0.0174,
+      "normal_coverage_mean": 0.9846,
+      "stage2_route_fraction": 0.0,
+      "batched_median_latency_us_obs": 1.161,
+      "batched_throughput_obs_s": 860972.5,
+      "est_cpu_energy_j_per_1m_at_15w": 17.4,
+      "disclosure": "Real Public UCI Robot Execution Failures (lp1-lp5, 463 trajectories). High test failure prevalence (89.5%) sets chance PR-AUC at 0.8954."
     },
     {
-      "id": "uci_german_credit_real_COPOD",
-      "track": "uci_german_credit_real",
-      "data_origin": "REAL_PUBLIC_THIRD_PARTY",
+      "track": "uci_robot_execution_failures_real",
       "detector": "COPOD",
-      "n_test": 545,
-      "n_anomalies": 300,
-      "pr_auc": 0.6665,
-      "pr_auc_ci95": [
-        0.6107,
-        0.7255
-      ],
-      "roc_auc": 0.5939,
-      "cal_f1_alpha05": 0.1947,
-      "conformal_risk_control": {
-        "cal_threshold_alpha05": 2.8313,
-        "cal_normal_coverage": 0.9755,
-        "cal_anomaly_recall": 0.11,
-        "risk_coverage_curve": [
-          {
-            "auto_approve_share": 1.0,
-            "residual_anomaly_risk": 0.5505
-          },
-          {
-            "auto_approve_share": 0.9,
-            "residual_anomaly_risk": 0.5184
-          },
-          {
-            "auto_approve_share": 0.8,
-            "residual_anomaly_risk": 0.5046
-          },
-          {
-            "auto_approve_share": 0.7,
-            "residual_anomaly_risk": 0.5013
-          },
-          {
-            "auto_approve_share": 0.6,
-            "residual_anomaly_risk": 0.5015
-          }
-        ]
-      },
-      "stage2_routed_frac": null,
-      "fit_ms": 6.32,
-      "throughput_pts_s": 740647.1,
-      "latency_us_pt": 1.35,
-      "est_cpu_joules_per_1m_15w_assumed": 20.43
+      "n_splits": 5,
+      "n_total": 463,
+      "n_test": 373,
+      "chance_pr_auc": 0.8954,
+      "roc_auc_mean": 0.957,
+      "roc_auc_std": 0.0103,
+      "pr_auc_mean": 0.9947,
+      "pr_auc_std": 0.0013,
+      "cal_f1_mean": 0.8248,
+      "cal_f1_std": 0.0427,
+      "normal_coverage_mean": 0.9795,
+      "stage2_route_fraction": 0.0,
+      "batched_median_latency_us_obs": 1.076,
+      "batched_throughput_obs_s": 929768.8,
+      "est_cpu_energy_j_per_1m_at_15w": 16.1,
+      "disclosure": "Real Public UCI Robot Execution Failures (lp1-lp5, 463 trajectories). High test failure prevalence (89.5%) sets chance PR-AUC at 0.8954."
     },
     {
-      "id": "uci_german_credit_real_RegMahalanobis",
-      "track": "uci_german_credit_real",
-      "data_origin": "REAL_PUBLIC_THIRD_PARTY",
+      "track": "uci_robot_execution_failures_real",
       "detector": "RegMahalanobis",
-      "n_test": 545,
-      "n_anomalies": 300,
-      "pr_auc": 0.6591,
-      "pr_auc_ci95": [
-        0.6036,
-        0.7208
-      ],
-      "roc_auc": 0.6207,
-      "cal_f1_alpha05": 0.1548,
-      "conformal_risk_control": {
-        "cal_threshold_alpha05": 1.4994,
-        "cal_normal_coverage": 0.9592,
-        "cal_anomaly_recall": 0.0867,
-        "risk_coverage_curve": [
-          {
-            "auto_approve_share": 1.0,
-            "residual_anomaly_risk": 0.5505
-          },
-          {
-            "auto_approve_share": 0.9,
-            "residual_anomaly_risk": 0.5265
-          },
-          {
-            "auto_approve_share": 0.8,
-            "residual_anomaly_risk": 0.5046
-          },
-          {
-            "auto_approve_share": 0.7,
-            "residual_anomaly_risk": 0.4961
-          },
-          {
-            "auto_approve_share": 0.6,
-            "residual_anomaly_risk": 0.4801
-          }
-        ]
-      },
-      "stage2_routed_frac": null,
-      "fit_ms": 2.29,
-      "throughput_pts_s": 843568.4,
-      "latency_us_pt": 1.19,
-      "est_cpu_joules_per_1m_15w_assumed": 17.99
+      "n_splits": 5,
+      "n_total": 463,
+      "n_test": 373,
+      "chance_pr_auc": 0.8954,
+      "roc_auc_mean": 0.9901,
+      "roc_auc_std": 0.0109,
+      "pr_auc_mean": 0.9986,
+      "pr_auc_std": 0.0015,
+      "cal_f1_mean": 0.911,
+      "cal_f1_std": 0.095,
+      "normal_coverage_mean": 0.9538,
+      "stage2_route_fraction": 0.0,
+      "batched_median_latency_us_obs": 0.744,
+      "batched_throughput_obs_s": 1344294.4,
+      "est_cpu_energy_j_per_1m_at_15w": 11.12,
+      "disclosure": "Real Public UCI Robot Execution Failures (lp1-lp5, 463 trajectories). High test failure prevalence (89.5%) sets chance PR-AUC at 0.8954."
     },
     {
-      "id": "uci_german_credit_real_IsolationForest",
-      "track": "uci_german_credit_real",
-      "data_origin": "REAL_PUBLIC_THIRD_PARTY",
+      "track": "uci_robot_execution_failures_real",
       "detector": "IsolationForest",
-      "n_test": 545,
-      "n_anomalies": 300,
-      "pr_auc": 0.6313,
-      "pr_auc_ci95": [
-        0.5775,
-        0.6975
-      ],
-      "roc_auc": 0.6035,
-      "cal_f1_alpha05": 0.2404,
-      "conformal_risk_control": {
-        "cal_threshold_alpha05": 0.5544,
-        "cal_normal_coverage": 0.9102,
-        "cal_anomaly_recall": 0.1467,
-        "risk_coverage_curve": [
-          {
-            "auto_approve_share": 1.0,
-            "residual_anomaly_risk": 0.5505
-          },
-          {
-            "auto_approve_share": 0.9,
-            "residual_anomaly_risk": 0.5388
-          },
-          {
-            "auto_approve_share": 0.8,
-            "residual_anomaly_risk": 0.5206
-          },
-          {
-            "auto_approve_share": 0.7,
-            "residual_anomaly_risk": 0.5092
-          },
-          {
-            "auto_approve_share": 0.6,
-            "residual_anomaly_risk": 0.474
-          }
-        ]
-      },
-      "stage2_routed_frac": null,
-      "fit_ms": 125.5,
-      "throughput_pts_s": 29254.6,
-      "latency_us_pt": 34.18,
-      "est_cpu_joules_per_1m_15w_assumed": 513.0
+      "n_splits": 5,
+      "n_total": 463,
+      "n_test": 373,
+      "chance_pr_auc": 0.8954,
+      "roc_auc_mean": 0.9764,
+      "roc_auc_std": 0.0164,
+      "pr_auc_mean": 0.9955,
+      "pr_auc_std": 0.0037,
+      "cal_f1_mean": 0.5816,
+      "cal_f1_std": 0.3309,
+      "normal_coverage_mean": 0.9744,
+      "stage2_route_fraction": 0.0,
+      "batched_median_latency_us_obs": 20.555,
+      "batched_throughput_obs_s": 48650.9,
+      "est_cpu_energy_j_per_1m_at_15w": 308.18,
+      "disclosure": "Real Public UCI Robot Execution Failures (lp1-lp5, 463 trajectories). High test failure prevalence (89.5%) sets chance PR-AUC at 0.8954."
     },
     {
-      "id": "uci_german_credit_real_LocalOutlierFactor",
-      "track": "uci_german_credit_real",
-      "data_origin": "REAL_PUBLIC_THIRD_PARTY",
+      "track": "uci_robot_execution_failures_real",
       "detector": "LocalOutlierFactor",
-      "n_test": 545,
-      "n_anomalies": 300,
-      "pr_auc": 0.6572,
-      "pr_auc_ci95": [
-        0.5987,
-        0.7152
-      ],
-      "roc_auc": 0.6084,
-      "cal_f1_alpha05": 0.1802,
-      "conformal_risk_control": {
-        "cal_threshold_alpha05": 1.2913,
-        "cal_normal_coverage": 0.9469,
-        "cal_anomaly_recall": 0.1033,
-        "risk_coverage_curve": [
-          {
-            "auto_approve_share": 1.0,
-            "residual_anomaly_risk": 0.5505
-          },
-          {
-            "auto_approve_share": 0.9,
-            "residual_anomaly_risk": 0.5306
-          },
-          {
-            "auto_approve_share": 0.8,
-            "residual_anomaly_risk": 0.5092
-          },
-          {
-            "auto_approve_share": 0.7,
-            "residual_anomaly_risk": 0.4934
-          },
-          {
-            "auto_approve_share": 0.6,
-            "residual_anomaly_risk": 0.474
-          }
-        ]
-      },
-      "stage2_routed_frac": null,
-      "fit_ms": 121.86,
-      "throughput_pts_s": 13511.1,
-      "latency_us_pt": 74.01,
-      "est_cpu_joules_per_1m_15w_assumed": 5900.4
+      "n_splits": 5,
+      "n_total": 463,
+      "n_test": 373,
+      "chance_pr_auc": 0.8954,
+      "roc_auc_mean": 0.9832,
+      "roc_auc_std": 0.0103,
+      "pr_auc_mean": 0.9979,
+      "pr_auc_std": 0.0014,
+      "cal_f1_mean": 0.9037,
+      "cal_f1_std": 0.0616,
+      "normal_coverage_mean": 0.9538,
+      "stage2_route_fraction": 0.0,
+      "batched_median_latency_us_obs": 160.719,
+      "batched_throughput_obs_s": 6222.1,
+      "est_cpu_energy_j_per_1m_at_15w": 11892.88,
+      "disclosure": "Real Public UCI Robot Execution Failures (lp1-lp5, 463 trajectories). High test failure prevalence (89.5%) sets chance PR-AUC at 0.8954."
     },
     {
-      "id": "uci_german_credit_real_OneClassSVM",
-      "track": "uci_german_credit_real",
-      "data_origin": "REAL_PUBLIC_THIRD_PARTY",
+      "track": "uci_robot_execution_failures_real",
       "detector": "OneClassSVM",
-      "n_test": 545,
-      "n_anomalies": 300,
-      "pr_auc": 0.6387,
-      "pr_auc_ci95": [
-        0.584,
-        0.7001
-      ],
-      "roc_auc": 0.5825,
-      "cal_f1_alpha05": 0.2222,
-      "conformal_risk_control": {
-        "cal_threshold_alpha05": -1.0854,
-        "cal_normal_coverage": 0.951,
-        "cal_anomaly_recall": 0.13,
-        "risk_coverage_curve": [
-          {
-            "auto_approve_share": 1.0,
-            "residual_anomaly_risk": 0.5505
-          },
-          {
-            "auto_approve_share": 0.9,
-            "residual_anomaly_risk": 0.5286
-          },
-          {
-            "auto_approve_share": 0.8,
-            "residual_anomaly_risk": 0.5206
-          },
-          {
-            "auto_approve_share": 0.7,
-            "residual_anomaly_risk": 0.5171
-          },
-          {
-            "auto_approve_share": 0.6,
-            "residual_anomaly_risk": 0.5138
-          }
-        ]
-      },
-      "stage2_routed_frac": null,
-      "fit_ms": 2.81,
-      "throughput_pts_s": 381343.7,
-      "latency_us_pt": 2.62,
-      "est_cpu_joules_per_1m_15w_assumed": 39.56
+      "n_splits": 5,
+      "n_total": 463,
+      "n_test": 373,
+      "chance_pr_auc": 0.8954,
+      "roc_auc_mean": 0.9894,
+      "roc_auc_std": 0.0097,
+      "pr_auc_mean": 0.9986,
+      "pr_auc_std": 0.0013,
+      "cal_f1_mean": 0.929,
+      "cal_f1_std": 0.078,
+      "normal_coverage_mean": 0.959,
+      "stage2_route_fraction": 0.0,
+      "batched_median_latency_us_obs": 1.124,
+      "batched_throughput_obs_s": 890015.0,
+      "est_cpu_energy_j_per_1m_at_15w": 17.22,
+      "disclosure": "Real Public UCI Robot Execution Failures (lp1-lp5, 463 trajectories). High test failure prevalence (89.5%) sets chance PR-AUC at 0.8954."
     },
     {
-      "id": "uci_german_credit_real_PCA-Reconstruction",
-      "track": "uci_german_credit_real",
-      "data_origin": "REAL_PUBLIC_THIRD_PARTY",
+      "track": "uci_robot_execution_failures_real",
       "detector": "PCA-Reconstruction",
-      "n_test": 545,
-      "n_anomalies": 300,
-      "pr_auc": 0.6423,
-      "pr_auc_ci95": [
-        0.5886,
-        0.7059
-      ],
-      "roc_auc": 0.6008,
-      "cal_f1_alpha05": 0.1104,
-      "conformal_risk_control": {
-        "cal_threshold_alpha05": 0.1887,
-        "cal_normal_coverage": 0.9673,
-        "cal_anomaly_recall": 0.06,
-        "risk_coverage_curve": [
-          {
-            "auto_approve_share": 1.0,
-            "residual_anomaly_risk": 0.5505
-          },
-          {
-            "auto_approve_share": 0.9,
-            "residual_anomaly_risk": 0.5388
-          },
-          {
-            "auto_approve_share": 0.8,
-            "residual_anomaly_risk": 0.5115
-          },
-          {
-            "auto_approve_share": 0.7,
-            "residual_anomaly_risk": 0.4934
-          },
-          {
-            "auto_approve_share": 0.6,
-            "residual_anomaly_risk": 0.4801
-          }
-        ]
-      },
-      "stage2_routed_frac": null,
-      "fit_ms": 2.98,
-      "throughput_pts_s": 1580993.4,
-      "latency_us_pt": 0.63,
-      "est_cpu_joules_per_1m_15w_assumed": 9.72
+      "n_splits": 5,
+      "n_total": 463,
+      "n_test": 373,
+      "chance_pr_auc": 0.8954,
+      "roc_auc_mean": 0.9828,
+      "roc_auc_std": 0.0116,
+      "pr_auc_mean": 0.9977,
+      "pr_auc_std": 0.0017,
+      "cal_f1_mean": 0.8828,
+      "cal_f1_std": 0.118,
+      "normal_coverage_mean": 0.959,
+      "stage2_route_fraction": 0.0,
+      "batched_median_latency_us_obs": 0.635,
+      "batched_throughput_obs_s": 1574065.4,
+      "est_cpu_energy_j_per_1m_at_15w": 9.49,
+      "disclosure": "Real Public UCI Robot Execution Failures (lp1-lp5, 463 trajectories). High test failure prevalence (89.5%) sets chance PR-AUC at 0.8954."
+    },
+    {
+      "track": "uci_german_credit_real_fair",
+      "detector": "AxiorethAdaptiveCascade",
+      "n_splits": 5,
+      "n_total": 1000,
+      "n_test": 500,
+      "chance_pr_auc": 0.6,
+      "roc_auc_mean": 0.6247,
+      "roc_auc_std": 0.0289,
+      "pr_auc_mean": 0.7078,
+      "pr_auc_std": 0.0261,
+      "cal_f1_mean": 0.1712,
+      "cal_f1_std": 0.0744,
+      "normal_coverage_mean": 0.966,
+      "stage2_route_fraction": 0.2836,
+      "batched_median_latency_us_obs": 119.39,
+      "batched_throughput_obs_s": 8375.9,
+      "est_cpu_energy_j_per_1m_at_15w": 10027.29,
+      "disclosure": "Real Public UCI Statlog German Credit (1,000 records). Positive class = Bad Credit (label 2). Protected attributes (personal_status_sex, age, foreign_worker) strictly excluded."
+    },
+    {
+      "track": "uci_german_credit_real_fair",
+      "detector": "AxiorethUniversalEngine",
+      "n_splits": 5,
+      "n_total": 1000,
+      "n_test": 500,
+      "chance_pr_auc": 0.6,
+      "roc_auc_mean": 0.6093,
+      "roc_auc_std": 0.0153,
+      "pr_auc_mean": 0.7071,
+      "pr_auc_std": 0.0176,
+      "cal_f1_mean": 0.2022,
+      "cal_f1_std": 0.0261,
+      "normal_coverage_mean": 0.957,
+      "stage2_route_fraction": 0.0,
+      "batched_median_latency_us_obs": 0.351,
+      "batched_throughput_obs_s": 2852497.7,
+      "est_cpu_energy_j_per_1m_at_15w": 5.23,
+      "disclosure": "Real Public UCI Statlog German Credit (1,000 records). Positive class = Bad Credit (label 2). Protected attributes (personal_status_sex, age, foreign_worker) strictly excluded."
+    },
+    {
+      "track": "uci_german_credit_real_fair",
+      "detector": "ECOD",
+      "n_splits": 5,
+      "n_total": 1000,
+      "n_test": 500,
+      "chance_pr_auc": 0.6,
+      "roc_auc_mean": 0.4416,
+      "roc_auc_std": 0.0253,
+      "pr_auc_mean": 0.5627,
+      "pr_auc_std": 0.0189,
+      "cal_f1_mean": 0.0487,
+      "cal_f1_std": 0.0194,
+      "normal_coverage_mean": 0.949,
+      "stage2_route_fraction": 0.0,
+      "batched_median_latency_us_obs": 1.139,
+      "batched_throughput_obs_s": 877664.2,
+      "est_cpu_energy_j_per_1m_at_15w": 17.07,
+      "disclosure": "Real Public UCI Statlog German Credit (1,000 records). Positive class = Bad Credit (label 2). Protected attributes (personal_status_sex, age, foreign_worker) strictly excluded."
+    },
+    {
+      "track": "uci_german_credit_real_fair",
+      "detector": "COPOD",
+      "n_splits": 5,
+      "n_total": 1000,
+      "n_test": 500,
+      "chance_pr_auc": 0.6,
+      "roc_auc_mean": 0.4242,
+      "roc_auc_std": 0.0311,
+      "pr_auc_mean": 0.5501,
+      "pr_auc_std": 0.0206,
+      "cal_f1_mean": 0.0477,
+      "cal_f1_std": 0.008,
+      "normal_coverage_mean": 0.948,
+      "stage2_route_fraction": 0.0,
+      "batched_median_latency_us_obs": 1.059,
+      "batched_throughput_obs_s": 944099.8,
+      "est_cpu_energy_j_per_1m_at_15w": 15.87,
+      "disclosure": "Real Public UCI Statlog German Credit (1,000 records). Positive class = Bad Credit (label 2). Protected attributes (personal_status_sex, age, foreign_worker) strictly excluded."
+    },
+    {
+      "track": "uci_german_credit_real_fair",
+      "detector": "RegMahalanobis",
+      "n_splits": 5,
+      "n_total": 1000,
+      "n_test": 500,
+      "chance_pr_auc": 0.6,
+      "roc_auc_mean": 0.6473,
+      "roc_auc_std": 0.0145,
+      "pr_auc_mean": 0.7343,
+      "pr_auc_std": 0.0197,
+      "cal_f1_mean": 0.2166,
+      "cal_f1_std": 0.0412,
+      "normal_coverage_mean": 0.96,
+      "stage2_route_fraction": 0.0,
+      "batched_median_latency_us_obs": 0.623,
+      "batched_throughput_obs_s": 1605574.5,
+      "est_cpu_energy_j_per_1m_at_15w": 9.32,
+      "disclosure": "Real Public UCI Statlog German Credit (1,000 records). Positive class = Bad Credit (label 2). Protected attributes (personal_status_sex, age, foreign_worker) strictly excluded."
+    },
+    {
+      "track": "uci_german_credit_real_fair",
+      "detector": "IsolationForest",
+      "n_splits": 5,
+      "n_total": 1000,
+      "n_test": 500,
+      "chance_pr_auc": 0.6,
+      "roc_auc_mean": 0.6431,
+      "roc_auc_std": 0.0138,
+      "pr_auc_mean": 0.7197,
+      "pr_auc_std": 0.0227,
+      "cal_f1_mean": 0.1339,
+      "cal_f1_std": 0.0433,
+      "normal_coverage_mean": 0.978,
+      "stage2_route_fraction": 0.0,
+      "batched_median_latency_us_obs": 21.05,
+      "batched_throughput_obs_s": 47505.4,
+      "est_cpu_energy_j_per_1m_at_15w": 314.76,
+      "disclosure": "Real Public UCI Statlog German Credit (1,000 records). Positive class = Bad Credit (label 2). Protected attributes (personal_status_sex, age, foreign_worker) strictly excluded."
+    },
+    {
+      "track": "uci_german_credit_real_fair",
+      "detector": "LocalOutlierFactor",
+      "n_splits": 5,
+      "n_total": 1000,
+      "n_test": 500,
+      "chance_pr_auc": 0.6,
+      "roc_auc_mean": 0.6515,
+      "roc_auc_std": 0.0141,
+      "pr_auc_mean": 0.7271,
+      "pr_auc_std": 0.0175,
+      "cal_f1_mean": 0.206,
+      "cal_f1_std": 0.0455,
+      "normal_coverage_mean": 0.951,
+      "stage2_route_fraction": 0.0,
+      "batched_median_latency_us_obs": 103.986,
+      "batched_throughput_obs_s": 9616.7,
+      "est_cpu_energy_j_per_1m_at_15w": 8448.69,
+      "disclosure": "Real Public UCI Statlog German Credit (1,000 records). Positive class = Bad Credit (label 2). Protected attributes (personal_status_sex, age, foreign_worker) strictly excluded."
+    },
+    {
+      "track": "uci_german_credit_real_fair",
+      "detector": "OneClassSVM",
+      "n_splits": 5,
+      "n_total": 1000,
+      "n_test": 500,
+      "chance_pr_auc": 0.6,
+      "roc_auc_mean": 0.6287,
+      "roc_auc_std": 0.0196,
+      "pr_auc_mean": 0.7192,
+      "pr_auc_std": 0.0163,
+      "cal_f1_mean": 0.2111,
+      "cal_f1_std": 0.0328,
+      "normal_coverage_mean": 0.953,
+      "stage2_route_fraction": 0.0,
+      "batched_median_latency_us_obs": 3.997,
+      "batched_throughput_obs_s": 250159.7,
+      "est_cpu_energy_j_per_1m_at_15w": 59.24,
+      "disclosure": "Real Public UCI Statlog German Credit (1,000 records). Positive class = Bad Credit (label 2). Protected attributes (personal_status_sex, age, foreign_worker) strictly excluded."
+    },
+    {
+      "track": "uci_german_credit_real_fair",
+      "detector": "PCA-Reconstruction",
+      "n_splits": 5,
+      "n_total": 1000,
+      "n_test": 500,
+      "chance_pr_auc": 0.6,
+      "roc_auc_mean": 0.5926,
+      "roc_auc_std": 0.019,
+      "pr_auc_mean": 0.7033,
+      "pr_auc_std": 0.0186,
+      "cal_f1_mean": 0.2261,
+      "cal_f1_std": 0.0298,
+      "normal_coverage_mean": 0.936,
+      "stage2_route_fraction": 0.0,
+      "batched_median_latency_us_obs": 0.572,
+      "batched_throughput_obs_s": 1748631.0,
+      "est_cpu_energy_j_per_1m_at_15w": 8.54,
+      "disclosure": "Real Public UCI Statlog German Credit (1,000 records). Positive class = Bad Credit (label 2). Protected attributes (personal_status_sex, age, foreign_worker) strictly excluded."
     }
   ],
-  "merkle_root": "508bcf8215af5ee35d3267c45891d0e906f787065d0086076281672af4707a79",
-  "manifest_sha256": "16f31e78db05fcf27ae93cf62b0ca4d1e7248403d020ff6aadc23a3698a09111"
+  "merkle_root_sha256": "23f5c4ca50e6bcc2fb4ef65a60fbfb6548a0bd90f9f48e1a8df2317b299539d6"
 }

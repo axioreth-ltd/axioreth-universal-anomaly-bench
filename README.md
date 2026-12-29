@@ -1,37 +1,39 @@
-# AXIORETH Universal Anomaly Benchmark (v1.1.0)
+# AXIORETH Universal Anomaly Benchmark (v1.2.0)
 
-Deterministic, CPU-only anomaly detection benchmark evaluating **`AxiorethAdaptiveCascade`** (Compute-Adaptive Two-Stage Conformal Cascade) and **`AxiorethUniversalEngine`** (Stage-1 robust whitened gate) against **7 strong open-source baselines** (`ECOD`, `COPOD`, `RegMahalanobis`, `IsolationForest`, `LocalOutlierFactor`, `OneClassSVM`, `PCA-Reconstruction`) across **3 real third-party public datasets with independent labels (322,669 real observations total)**, with strictly unsupervised calibration-split thresholding (zero test-label F1 sweeping) and SHA-256 Merkle reproducibility manifests.
+Deterministic, single-core CPU anomaly detection benchmark evaluating **`AxiorethUniversalEngine`** (robust whitened residual detector) and **`AxiorethAdaptiveCascade`** (compute-adaptive two-stage conformal cascade) against **7 open-source baselines** (`RegMahalanobis`, `IsolationForest`, `ECOD`, `COPOD`, `LocalOutlierFactor`, `OneClassSVM`, `PCA-Reconstruction`) across **4 real third-party public datasets with independent labels (323,445 real observations total)**.
 
-## Key Verified Results (Frozen Hyperparameters, Unsupervised Calibration-Split Thresholding)
+## Evaluation Protocol
+- **Zero Test-Label Sweeping:** All F1 scores use strictly unsupervised split-conformal calibration thresholds ($q_{0.95}$ on held-out normal calibration splits).
+- **Repeated Stratified Splits:** Tabular and trajectory datasets are evaluated across 5 repeated stratified random splits (seeds `11, 22, 33, 44, 55`), reporting mean ± SD alongside **chance-level PR-AUC** (test positive-class prevalence $\pi$).
+- **Holm-Bonferroni Significance:** On all 46 post-warmup Numenta NAB streams, two-sided Wilcoxon signed-rank tests are corrected for family-wise error across all 7 baselines using Holm-Bonferroni adjustment for both ROC-AUC and PR-AUC.
+- **Fair Batched CPU Timing:** Primary compute metrics are **5-repeat median batched single-core CPU latency (µs/obs)** and throughput. CPU energy figures are derived estimates (`process_time × 15W` assumed single-core TDP).
+- **Fairness (German Credit):** Protected attributes (`personal_status_sex`, `age`, `foreign_worker`) are strictly excluded; positive class is verified as Bad Credit (label 2).
+- **Leak-Free Financial Audit (UCI Audit Data):** All derived risk-formula columns (`Score_*`, `Risk_*`, `Inherent_Risk`, `CONTROL_RISK`, `Detection_Risk`, `Audit_Risk`) are excluded; only the 8 raw accounting discrepancy features are used.
 
-### Track 1 — All 46 Real Numenta NAB Streams (321,206 real observations; zero cherry-picking)
-Evaluated across all 46 real NAB streams that contain post-warmup anomalies (out of 47 real NAB streams; 1 stream has zero anomalies after the 20% warmup split). Two-sided Wilcoxon signed-rank $p$-values compare each detector's 46-stream ROC-AUC against `AxiorethAdaptiveCascade`.
+## Verified Results Summary (v1.2.0, Merkle `23f5c4ca50e6bcc2`)
 
-| Detector | Mean ROC-AUC | Wilcoxon $p$ vs Cascade | Mean PR-AUC | Unsup. Cal-F1 ($\alpha=0.05$) | Median Latency (µs/obs) | Est. CPU Energy (J/1M @ 15W TDP) |
-|---|---:|---:|---:|---:|---:|---:|
-| **AxiorethAdaptiveCascade** | **0.6492** | ref | 0.1925 | 0.1812 | 1.60 µs (625K/s) | 24.9 J |
-| **AxiorethUniversalEngine** (Stage-1) | 0.6445 | 0.2380 | **0.1984** | **0.1975** | 0.41 µs (2.44M/s) | 6.6 J |
-| RegMahalanobis | 0.6314 | 0.0004 | 0.1882 | 0.1506 | **0.10 µs** (9.7M/s) | 1.7 J |
-| IsolationForest | 0.6279 | 0.0028 | 0.1536 | 0.1570 | 8.04 µs (124K/s) | 132.7 J |
-| ECOD | 0.6195 | 0.0027 | 0.1532 | 0.1731 | 0.28 µs (3.6M/s) | 4.8 J |
-| LocalOutlierFactor | 0.6161 | 0.0002 | 0.1676 | 0.1575 | 3.73 µs (268K/s) | 61.7 J |
-| OneClassSVM | 0.6094 | 0.0004 | 0.1819 | 0.1636 | 0.91 µs (1.1M/s) | 15.0 J |
-| PCA-Reconstruction | 0.6025 | 0.0001 | 0.1686 | 0.1567 | 0.11 µs (9.0M/s) | 1.8 J |
-| COPOD | 0.6013 | 0.0002 | 0.1286 | 0.1631 | 0.28 µs (3.6M/s) | 4.8 J |
+### Track 1 — All 46 Real Numenta NAB Streams (321,206 obs; Static Batched; Chance PR-AUC = 0.0558)
+| Detector | Mean ROC-AUC | Mean PR-AUC (Chance 0.0558) | Holm $p$ vs Universal (PR) | Holm $p$ vs Cascade (PR) | Unsup. Cal-F1 | Batched Latency (µs/obs) | Est. Energy (@15W TDP) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **AxiorethUniversalEngine** | 0.6224 | 0.1780 | ref | — | **0.1694** | 0.12 µs (8.3M/s) | 1.9 J/1M |
+| **AxiorethAdaptiveCascade** | 0.6235 | 0.1734 | — | ref | 0.1633 | 1.27 µs (787K/s) | 19.6 J/1M |
+| RegMahalanobis | 0.6202 | **0.1812** | 0.2485 | 0.1085 | 0.1688 | **0.09 µs** (11.1M/s) | 1.4 J/1M |
+| IsolationForest | **0.6243** | 0.1481 | **0.0036** | **0.0011** | 0.1520 | 7.38 µs (136K/s) | 112.9 J/1M |
+| ECOD | 0.6123 | 0.1502 | **0.0222** | **0.0146** | 0.1579 | 0.27 µs (3.7M/s) | 4.2 J/1M |
+| LocalOutlierFactor | 0.6067 | 0.1649 | 0.1934 | 0.4143 | 0.1651 | 3.52 µs (284K/s) | 54.0 J/1M |
+| OneClassSVM | 0.5954 | 0.1749 | 0.2485 | 0.7951 | 0.1569 | 0.98 µs (1.0M/s) | 15.0 J/1M |
+| PCA-Reconstruction | 0.5888 | 0.1614 | 0.0649 | 0.3567 | 0.1633 | 0.10 µs (10.0M/s) | 1.6 J/1M |
+| COPOD | 0.5986 | 0.1246 | **0.000003** | **0.000008** | 0.1397 | 0.27 µs (3.7M/s) | 4.2 J/1M |
 
-*Honest latency note:* `RegMahalanobis` (0.10 µs) and `PCA-Reconstruction` (0.11 µs) have lower raw per-observation latency than `AxiorethUniversalEngine` (0.41 µs) and `AxiorethAdaptiveCascade` (1.60 µs), while both Axioreth engines achieve statistically significantly higher ROC-AUC ($p \le 0.0028$) and PR-AUC across all 46 streams. CPU energy values are estimates derived from `time.process_time() × 15W` assumed single-core TDP; measured latency and throughput are the primary compute metrics.
+*Comparative Trade-offs:* Under strictly static batched scoring across all 46 NAB streams, both Axioreth engines achieve Holm-Bonferroni statistically significant PR-AUC gains over `IsolationForest`, `ECOD`, and `COPOD`, and significant ROC-AUC gains over `PCA-Reconstruction` ($p_{\text{Holm}}=0.0268$ Universal, $0.0071$ Cascade; plus `COPOD` $p_{\text{Holm}}=0.0297$ Cascade). They are statistically indistinguishable from `RegMahalanobis` (which is slightly faster at 0.09 µs/obs) and `IsolationForest` on ROC-AUC (while running 61× faster than `IsolationForest`).
 
-### Track 2 — Real UCI Robot Execution Failures (`lp1`–`lp5`, 463 real trajectories, independent human labels)
-- **`AxiorethUniversalEngine`**: PR-AUC **0.9982 [0.9968, 0.9993]**, ROC-AUC **0.9842**, Unsup. Cal-F1 **0.9138**, Normal Coverage **1.000**, **0.58 µs/trajectory** (fastest of all 9 detectors).
-- **Honest comparison & failure-mode note:** On this 18-feature trajectory dataset, `OneClassSVM` (PR 0.9997, Cal-F1 0.9879, 1.23 µs) and `RegMahalanobis` (PR 0.9996, Cal-F1 0.9894, 1.60 µs) achieve higher point accuracy. Because 89.5% of the test split consists of failure trajectories, `AxiorethAdaptiveCascade` routes 86.6% of trajectories to Stage 2 (223.4 µs/traj), confirming that cascade routing is beneficial only under low-to-moderate anomaly prevalence.
+### Track 2 — Real Public UCI Financial Audit Data (776 government firm audits; 5 splits; Chance PR-AUC = 0.6689)
+- **`AxiorethUniversalEngine`**: ROC-AUC **0.9933 ± 0.0028**, PR-AUC **0.9948 ± 0.0029** (vs chance 0.6689), Unsup. Cal-F1 **0.9843**, Normal Coverage **0.960**, Batched Latency **0.22 µs/firm** (4.55M firms/s; fastest of all 9 detectors, 86× faster than IsolationForest's 18.88 µs/firm). `RegMahalanobis` achieves PR-AUC 0.9958 ± 0.0017 (within 1 SD) with lower Cal-F1 (0.9502).
 
-### Track 3 — Real UCI Statlog German Credit (1,000 real bank records, independent labels)
-- **`AxiorethUniversalEngine`**: **#1 ROC-AUC (0.6277)**, **#1 Unsup. Cal-F1 (0.2486)**, PR-AUC **0.6649 [0.6106, 0.7261]** (within 0.0016 of `COPOD` 0.6665), Normal Coverage **0.931**, **0.63 µs/record** (tied with PCA for fastest).
+### Track 3 — Real Public UCI Robot Execution Failures (`lp1`–`lp5`, 463 trajectories; 5 splits; Chance PR-AUC = 0.8954)
+- **`AxiorethUniversalEngine`**: PR-AUC **0.9982 ± 0.0018** (vs chance 0.8954), ROC-AUC **0.9859 ± 0.0144**, Cal-F1 **0.9066**, Normal Coverage **0.969**, **0.39 µs/traj** (fastest of all 9 detectors). `RegMahalanobis` (0.9986 ± 0.0015) and `OneClassSVM` (0.9986 ± 0.0013, Cal-F1 0.9290) sit within 1 SD with higher point accuracy.
 
-## Reproduce
-```bash
-pip install -e .
-python -m axioreth_universal_bench.runner
-pytest -q
-```
+### Track 4 — Real Public UCI Statlog German Credit (1,000 records, protected attributes excluded; 5 splits; Chance PR-AUC = 0.6000)
+- **Comparative Limitation:** On this credit-scoring task with protected attributes excluded, `RegMahalanobis` (PR 0.7343 ± 0.0197, ROC 0.6473 ± 0.0145, 0.62 µs), `LOF` (ROC 0.6515 ± 0.0141, 104 µs), and `IsolationForest` (ROC 0.6431 ± 0.0138, 21.1 µs) outperform `AxiorethUniversalEngine` (PR 0.7071 ± 0.0176, ROC 0.6093 ± 0.0153, 0.35 µs) and `AxiorethAdaptiveCascade` (PR 0.7078 ± 0.0261, ROC 0.6247 ± 0.0289).
+
 Licensed under MIT (AXIORETH LTD, UK Company No. 17652441).
