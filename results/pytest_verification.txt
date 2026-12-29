@@ -1,9 +1,2 @@
-============================= test session starts ==============================
-platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /workspace/axioreth/research-grants-11-industries/.venv/bin/python
-cachedir: .pytest_cache
-rootdir: /workspace/axioreth/research-grants-11-industries/repos/axioreth-universal-anomaly-bench
-collecting ... collected 1 item
-
-tests/test_universal_bench.py::test_universal_real_public_benchmark PASSED [100%]
-
-============================== 1 passed in 23.24s ==============================
+..                                                                       [100%]
+2 passed in 1.33s

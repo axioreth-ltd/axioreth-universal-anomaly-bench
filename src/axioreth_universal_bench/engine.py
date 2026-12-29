@@ -327,3 +327,23 @@ def evaluate_conformal_risk_coverage(cal_normal_scores: np.ndarray, test_scores:
         "cal_anomaly_recall": round(tpr, 4),
         "risk_coverage_curve": curve,
     }
+
+
+class SingleFeatureMaxZ:
+    """Trivial unsupervised 1-feature baseline (max robust |z|-score across features).
+    Included as a leakage canary to catch datasets whose target is a simple formula threshold.
+    """
+    def __init__(self):
+        self.med_: np.ndarray | None = None
+        self.mad_: np.ndarray | None = None
+
+    def fit(self, X: np.ndarray) -> "SingleFeatureMaxZ":
+        X2 = _as_2d(X)
+        self.med_ = np.median(X2, axis=0)
+        self.mad_ = np.median(np.abs(X2 - self.med_), axis=0) + 1e-6
+        return self
+
+    def score(self, X: np.ndarray) -> np.ndarray:
+        assert self.med_ is not None and self.mad_ is not None
+        X2 = _as_2d(X)
+        return np.max(np.abs(X2 - self.med_) / self.mad_, axis=1)

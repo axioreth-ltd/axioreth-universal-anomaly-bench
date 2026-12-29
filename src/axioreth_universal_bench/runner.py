@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import wilcoxon
 from sklearn.metrics import average_precision_score, f1_score, roc_auc_score
-from .engine import AxiorethAdaptiveCascade, AxiorethUniversalEngine, UniversalBaseline
+from .engine import AxiorethAdaptiveCascade, AxiorethUniversalEngine, SingleFeatureMaxZ, UniversalBaseline
 
 def get_all_detectors():
     return {
@@ -28,6 +28,7 @@ def get_all_detectors():
         "LocalOutlierFactor": UniversalBaseline("LocalOutlierFactor"),
         "OneClassSVM": UniversalBaseline("OneClassSVM"),
         "PCA-Reconstruction": UniversalBaseline("PCA-Reconstruction"),
+        "SingleFeatureMaxZ": SingleFeatureMaxZ(),
     }
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
@@ -268,7 +269,37 @@ def eval_repeated_splits(track: str, X_norm: np.ndarray, X_anom: np.ndarray, n_t
     return records
 
 
-def load_uci_audit_leakfree() -> tuple[np.ndarray, np.ndarray]:
+def load_auto_insurance_claims_fraud() -> tuple[np.ndarray, np.ndarray]:
+    """Real-world-style Public Auto Insurance Claims Fraud (1,000 claims, 247 fraud_reported='Y').
+    Independent fraud investigation label; excludes policy_number, age, insured_sex, insured_zip.
+    """
+    num_cols = [
+        "months_as_customer", "policy_deductable", "policy_annual_premium", "umbrella_limit",
+        "capital-gains", "capital-loss", "incident_hour_of_the_day", "number_of_vehicles_involved",
+        "bodily_injuries", "witnesses", "total_claim_amount", "injury_claim", "property_claim",
+        "vehicle_claim", "auto_year",
+    ]
+    cat_cols = [
+        "incident_type", "collision_type", "incident_severity",
+        "authorities_contacted", "property_damage", "police_report_available",
+    ]
+    with (DATA_DIR / "auto_insurance_claims_fraud.csv").open("r", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    cat_maps = {c: sorted(set(r[c].strip() for r in rows)) for c in cat_cols}
+    Xn_l, Xa_l = [], []
+    for r in rows:
+        feat = [float(r[c]) for c in num_cols]
+        for c in cat_cols:
+            v = r[c].strip()
+            feat.extend([1.0 if v == u else 0.0 for u in cat_maps[c]])
+        if r["fraud_reported"].strip() == "Y":
+            Xa_l.append(feat)
+        else:
+            Xn_l.append(feat)
+    return np.asarray(Xn_l, dtype=np.float64), np.asarray(Xa_l, dtype=np.float64)
+
+
+def load_uci_audit_leakfree_deprecated() -> tuple[np.ndarray, np.ndarray]:
     """Real Public UCI Audit Data (Hooda et al., 2018): 776 real government firm audits.
     Strictly excludes all derived risk/score formula columns to prevent target leakage.
     """
@@ -359,10 +390,10 @@ def load_uci_german_credit_fair() -> tuple[np.ndarray, np.ndarray]:
 def main() -> None:
     nab_recs, nab_meta = eval_nab_all_real()
 
-    Xn_aud, Xa_aud = load_uci_audit_leakfree()
+    Xn_ins, Xa_ins = load_auto_insurance_claims_fraud()
     aud_recs = eval_repeated_splits(
-        "uci_financial_audit_real", Xn_aud, Xa_aud, n_tr=220, n_cal=100,
-        disclosure="Real Public UCI Audit Data (Hooda et al., 2018; 776 government firm audits). All derived Score/Risk/Audit_Risk formula columns excluded to prevent target leakage; 8 raw accounting discrepancy features only."
+        "auto_insurance_claims_fraud_real", Xn_ins, Xa_ins, n_tr=400, n_cal=150,
+        disclosure="Public Auto Insurance Claims Fraud dataset (1,000 claims, 247 fraud_reported='Y', 38 non-protected numeric + one-hot incident features; protected/ID fields excluded). Includes SingleFeatureMaxZ leakage canary."
     )
 
     Xn_rob, Xa_rob = load_uci_robot_failures()
@@ -379,7 +410,13 @@ def main() -> None:
 
     all_recs = nab_recs + aud_recs + rob_recs + gc_recs
     payload = {
-        "version": "1.2.0",
+        "version": "1.3.0",
+        "removed_tracks_audit_log": [
+            {
+                "track": "uci_financial_audit_real",
+                "reason": "Dropped from headline and leak-free evidence: UCI Audit Data 'Risk' column equals (Audit_Risk > 1.0) with 100.0% exact match, where Audit_Risk is a deterministic formula over the raw discrepancy inputs (single-feature TOTAL ROC-AUC = 0.8816; TOTAL + Money_Value = 0.9325). Replaced by independently labelled Auto Insurance Claims Fraud (1,000 claims) plus a SingleFeatureMaxZ leakage-canary baseline."
+            }
+        ],
         "protocol": {
             "timing": "5-repeat median batched single-core CPU inference throughput/latency",
             "energy": "Estimated CPU energy (process_time * 15W assumed single-core TDP; not hardware power-meter)",
@@ -394,12 +431,12 @@ def main() -> None:
     payload["merkle_root_sha256"] = merkle
     (RES_DIR / "benchmark_results.json").write_text(json.dumps(payload, indent=2))
 
-    print(f"=== v1.2.0 DONE | Merkle: {merkle[:16]} ===")
+    print(f"=== v1.3.0 DONE | Merkle: {merkle[:16]} ===")
     print("\n--- TRACK 1: ALL 46 REAL NAB STREAMS (chance PR-AUC =", nab_meta["chance_pr_auc_mean"], ") ---")
     for r in sorted(nab_recs, key=lambda x: x["mean_roc_auc"], reverse=True):
         print(f"  {r['detector']:24s} ROC={r['mean_roc_auc']:.4f} (pC={r['holm_p_vs_cascade_roc']}, pU={r['holm_p_vs_universal_roc']}) PR={r['mean_pr_auc']:.4f} (pC={r['holm_p_vs_cascade_pr']}, pU={r['holm_p_vs_universal_pr']}) CalF1={r['mean_cal_f1_alpha05']:.4f} Lat={r['batched_median_latency_us_obs']:.2f}us")
 
-    for trk, recs in [("TRACK 2: REAL UCI FINANCIAL AUDIT (776 firms, 5 splits)", aud_recs),
+    for trk, recs in [("TRACK 2: AUTO INSURANCE CLAIMS FRAUD (1,000 claims, 5 splits)", aud_recs),
                       ("TRACK 3: REAL UCI ROBOT FAILURES (463 traj, 5 splits)", rob_recs),
                       ("TRACK 4: REAL UCI GERMAN CREDIT FAIR (1000 rec, 5 splits)", gc_recs)]:
         print(f"\n--- {trk} | chance PR-AUC = {recs[0]['chance_pr_auc']:.4f} ---")
